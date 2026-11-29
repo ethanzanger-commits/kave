@@ -1,0 +1,34 @@
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/Nav.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/ProfileForm.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/actions.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/admin/analytics/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/cron/profile-reminders/route.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/cron/weekly/route.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/around/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/discover/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/globals.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/layout.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/matches/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/member/[id]/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/profile/page.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'auth.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/emails.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/gate.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/growth.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/mail.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/match.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/posthog.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/track.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package-lock.json', LF will be replaced by CRLF the next time Git touches it
+ app/api/cron/profile-reminders/route.js |   2 [32m+[m[31m-[m
+ app/api/cron/weekly/route.js            |   2 [32m+[m[31m-[m
+ app/globals.css                         |  63 [32m++++++++++++[m[31m--[m
+ app/layout.js                           |   2 [32m+[m[31m-[m
+ app/page.js                             |  42 [32m++++[m[31m-----[m
+ auth.js                                 |  10 [32m++[m[31m-[m
+ lib/emails.js                           |   2 [32m+[m[31m-[m
+ lib/mail.js                             |  63 [32m++++++++++[m[31m----[m
+ package-lock.json                       | 148 [32m+++[m[31m-----------------------------[m
+ 9 files changed, 142 insertions(+), 192 deletions(-)
