@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { client } from "@/db";
+import NavLinks from "./NavLinks";
 // Primary nav is four items. Secondary pages live under the menu. Badges show real counts only.
 async function counts(me) {
   try {
@@ -11,19 +12,15 @@ async function counts(me) {
     return { pending: Number(r.pending || 0), upcoming: Number(r.upcoming || 0) };
   } catch { return { pending: 0, upcoming: 0 }; }
 }
-export default async function Nav() {
+export default async function Nav({ minimal = false }) {
+  // minimal: shown while a profile is unfinished, so the only way forward is the form (no links that bounce back).
+  if (minimal) return <nav className="minimal" aria-label="Main"><span className="brand">kave</span></nav>;
   const s = await auth().catch(() => null);
   const c = s?.user?.id ? await counts(s.user.id) : { pending: 0, upcoming: 0 };
-  const badge = c.pending > 0 ? c.pending : 0;
   return (
     <nav aria-label="Main">
       <a className="brand" href="/discover">kave</a>
-      <div className="links">
-        <a href="/discover">Discover</a>
-        <a href="/around">People</a>
-        <a href="/matches">My Coffees{badge > 0 && <span className="dot" aria-label={`${badge} waiting for you`}>{badge}</span>}{badge === 0 && c.upcoming > 0 && <span className="dot soft" aria-label={`${c.upcoming} upcoming`}>{c.upcoming}</span>}</a>
-        <a href="/profile">Profile</a>
-      </div>
+      <NavLinks pending={c.pending > 0 ? c.pending : 0} upcoming={c.upcoming} />
       <details className="more"><summary>More</summary><div><a href="/saved">Saved members</a><a href="/circles">Circles</a><a href="/leaderboard">Leaders</a><a href="/invite">Invitations</a><a href="/how-to">How it works</a><a href="/contact">Contact</a></div></details>
     </nav>
   );

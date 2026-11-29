@@ -1,21 +1,40 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 const CafeMap = dynamic(() => import("./CafeMap"), { ssr: false });
+const pad = (n) => String(n).padStart(2, "0");
+const local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+// Next working days in Israel are Sunday to Thursday. Computed in the browser so the times match the member's clock.
+function slots() {
+  const out = []; const d = new Date(); d.setDate(d.getDate() + 1);
+  while (out.length < 4) {
+    if (d.getDay() !== 5 && d.getDay() !== 6) for (const h of [9, 16]) { const x = new Date(d); x.setHours(h, 0, 0, 0); out.push({ v: local(x), l: `${x.toLocaleDateString("en-GB", { weekday: "short" })} ${pad(h)}:00` }); }
+    d.setDate(d.getDate() + 1);
+  }
+  return out.slice(0, 4);
+}
 export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   const [place, setPlace] = useState("");
+  const [when, setWhen] = useState("");
   const [map, setMap] = useState(false);
+  const [quick, setQuick] = useState([]);
+  useEffect(() => setQuick(slots()), []);
   return (
-    <form action={schedule}>
+    <form action={schedule} className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
       <input type="hidden" name="id" value={id} />
-      <p><b>Pick a spot (somewhere public) and a time</b></p>
-      <p>{cafes.map((c) => <button type="button" key={c} className="chip cafe" onClick={() => setPlace(c)}>{c}</button>)}</p>
-      <p><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
-      {center && pins?.length > 0 && (map ? <CafeMap center={center} pins={pins} onPick={setPlace} /> : <button type="button" onClick={() => setMap(true)}>Show cafés on a map</button>)}
-      <input name="place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Which café?" required />
-      {place && <p><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p>}
-      <input name="when" type="datetime-local" required />
-      <p></p><button className="primary">Book coffee </button>
+      <h3 style={{ margin: ".4rem 0 .2rem" }}>1. Pick a public spot</h3>
+      <p className="quick">{cafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
+      <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
+      {center && pins?.length > 0 && (map ? <CafeMap center={center} pins={pins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
+      <label htmlFor={"place-" + id}>Café</label>
+      <input id={"place-" + id} name="place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Which café?" required autoComplete="off" />
+      {place && <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p>}
+      <h3 style={{ margin: "1.2rem 0 .2rem" }}>2. Pick a time</h3>
+      {quick.length > 0 && <p className="quick" role="group" aria-label="Quick times">{quick.map((x) => <button type="button" key={x.v} className="chip" aria-pressed={when === x.v} onClick={() => setWhen(x.v)}>{x.l}</button>)}</p>}
+      <label htmlFor={"when-" + id}>Date and time</label>
+      <input id={"when-" + id} name="when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
+      <p className="hint">They'll see your suggestion and can accept or decline.</p>
+      <button className="primary" style={{ marginTop: ".8rem" }}>Book coffee</button>
     </form>
   );
 }

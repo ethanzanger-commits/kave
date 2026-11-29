@@ -36,31 +36,38 @@ export default async function Member({ params }) {
   if (id !== me) await track(me, "profile_opened");
   const why = id !== me ? reasons(mine || {}, p) : [];
   const quiet = { style: { display: "inline" } };
+  const other = id !== me;
+  const fresh = other && !m && !mineSw?.yes; // fresh: the ask lives in a side panel on desktop and a sticky bar on mobile
+  const askBox = id === me ? <p><a href="/profile">Edit your profile</a></p>
+    : m ? <a className="cta" href="/matches">You're matched. Open your coffee</a>
+    : mineSw?.yes ? <p className="why">You've asked {first} for a coffee. We'll email you when they reply.</p>
+    : theirSw?.yes && !mineSw ? <div><h2>{first} would like a coffee with you</h2><p>Say yes and you can pick a café and a time together.</p><div className="actions"><form action={swipe.bind(null, id, true)}><button className="primary">Accept</button></form><form action={swipe.bind(null, id, false)}><button>Not now</button></form></div></div>
+    : <div><h2>Meet {first} for coffee</h2><p>They will see your request and can say yes or not now. If it's a yes, you choose a public café together.</p><div className="actions"><form action={swipe.bind(null, id, true)}><button className="primary">I'd like to meet</button></form><form action={swipe.bind(null, id, false)}><button>Not now</button></form></div></div>;
   return (
     <main className="wide">
       <Nav />
       <article className="profile split">
-        <div className="photo">{u.image ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" className="portrait" /> : <div className="avatar">{name[0]}</div>}</div>
+        <div className="photo">
+          {u.image ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" className="portrait" /> : <div className="avatar">{name[0]}</div>}
+          {other && <div className={"side-card" + (fresh ? " desk" : "")}>{askBox}</div>}
+        </div>
         <div className="body">
-          <p className="kicker">{[p.industry, cityOf(p)].filter(Boolean).join(" · ") || "Member"}</p>
-          <h1 className="display" style={{ marginTop: 0 }}>{name}</h1>
-          <p className="role">{[p.headline, p.company].filter(Boolean).join(" at ")}</p>
-          <p><Flair cats={win[id]} isNew={isNewProfile(p)} />{p.foundingNo && <span className="badge">Founding 50 #{p.foundingNo}</span>}{freeNow && <span className="chip">Free this week</span>}</p>
-          <Prompts p={p} />
-          {p.about && <section><p className="kicker" style={{ marginTop: ".4rem" }}>About {first}</p><p style={{ fontSize: "1.1rem", maxWidth: "36rem", margin: 0 }}>{p.about}</p></section>}
-          {endorse.length > 0 && <section><h2>What people say</h2>{endorse.map((e, i) => <p key={i}>&ldquo;{e.text}&rdquo; <small>{short(e.name, e.email)}</small></p>)}</section>}
-          {(p.skills || []).length > 0 && <p>{p.skills.slice(0, 8).map((x) => <span className="chip" key={x}>{x}</span>)}</p>}
-          {avail.length > 0 && <p className="meta">Usually free for coffee {avail.join(", ")}.</p>}
-          {id !== me && <section className="reasons" aria-label="Why you two should meet"><h3>Why you two should meet</h3>
-            {why.length === 0 && common.length === 0 ? <p style={{ margin: 0 }}>You don't overlap on anything yet, which is the point: someone outside your usual circle.</p>
+          <h1 className="title" style={{ marginTop: 0 }}>{name}</h1>
+          <p className="role" style={{ fontSize: "1.1rem" }}>{[p.headline, p.company].filter(Boolean).join(" at ")}</p>
+          <ul className="facts">{[cityOf(p), p.industry].filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="chips"><Flair cats={win[id]} isNew={isNewProfile(p)} />{p.foundingNo && <span className="badge">Founding 50 #{p.foundingNo}</span>}{freeNow && <span className="chip live">Free this week</span>}</p>
+          {other && <section className="reasons" aria-label="Why you two should meet"><h3>Why you two should meet</h3>
+            {why.length === 0 && common.length === 0 ? <p>You don't overlap on anything yet, which is the point: someone outside your usual circle.</p>
               : <dl>{why.map((r) => <div key={r.k}><dt>{r.k}</dt><dd>{r.t}</dd></div>)}{common.length > 0 && <div><dt>Both free</dt><dd>{common.join(", ")}.</dd></div>}</dl>}</section>}
-          {id === me ? <p><a href="/profile">Edit your profile</a></p>
-            : m ? <a className="cta" href="/matches">You're matched. Open your coffee</a>
-            : mineSw?.yes ? <p className="why">You've asked {first} for a coffee. We'll email you when they reply.</p>
-            : theirSw?.yes && !mineSw ? <div className="ask"><h2>{first} would like a coffee with you</h2><p>Say yes and you can pick a café and a time together.</p><div className="row"><form action={swipe.bind(null, id, true)}><button className="primary">Accept</button></form><form action={swipe.bind(null, id, false)}><button>Not now</button></form></div></div>
-            : <div className="ask"><h2>Meet {first} for coffee</h2><p>They will see your request and can say yes or not now. If it's a yes, you choose a public café together.</p><div className="row"><form action={swipe.bind(null, id, true)}><button className="primary">I'd like to meet</button></form><form action={swipe.bind(null, id, false)}><button>Not now</button></form></div></div>}
-          {id !== me && <form action={toggleSave.bind(null, id)}><button>{sv ? "Saved. Tap to remove" : "Save for later"}</button></form>}
-          {id !== me && <div className="meta"><form action={blockUser.bind(null, id, "report")} {...quiet}><button className="linkbtn">Report</button></form>{" or "}<form action={blockUser.bind(null, id, "block")} {...quiet}><button className="linkbtn">block this member</button></form></div>}
+          {p.about && <section><h2>About {first}</h2><p style={{ fontSize: "1.1rem", maxWidth: "36rem", margin: 0 }}>{p.about}</p></section>}
+          <Prompts p={p} />
+          {(p.skills || []).length > 0 && <p className="chips">{p.skills.slice(0, 8).map((x) => <span className="chip" key={x}>{x}</span>)}</p>}
+          {avail.length > 0 && <p className="meta">Usually free for coffee {avail.join(", ")}.</p>}
+          {endorse.length > 0 && <section><h2>What people say</h2>{endorse.map((e, i) => <p key={i} className="sharemsg">&ldquo;{e.text}&rdquo; <small>{short(e.name, e.email)}</small></p>)}</section>}
+          {!other && askBox}
+          {fresh && <div className="sticky bleed" id="ask-bar"><div className="actions"><form action={swipe.bind(null, id, true)}><button className="primary">{theirSw?.yes ? "Accept coffee" : "I'd like to meet"}</button></form><form action={swipe.bind(null, id, false)}><button>Not now</button></form></div></div>}
+          {other && <form action={toggleSave.bind(null, id)}><button className="sm">{sv ? "Saved. Tap to remove" : "Save for later"}</button></form>}
+          {other && <div className="meta"><form action={blockUser.bind(null, id, "report")} {...quiet}><button className="linkbtn">Report</button></form>{" or "}<form action={blockUser.bind(null, id, "block")} {...quiet}><button className="linkbtn">block this member</button></form></div>}
         </div>
       </article>
     </main>

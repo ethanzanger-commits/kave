@@ -16,7 +16,7 @@ Next.js 15 App Router (plain JS) · Auth.js v5 (JWT sessions, Drizzle adapter, e
 - Demo users have ids `demo-*`; exclude from all stats. Never delete production records except user-initiated `deleteAccount`.
 - Emails: `sendMail` returns true/false. Marketing emails honor `optout` table and signed `/unsubscribe` link.
 - Analytics: `track(userId, name)` into `event` (never throws).
-- UI: navy #101b33 / cream #f5f0e4 / orange #e8590c, Young Serif + Instrument Sans, ruled sections not boxed cards, square photos, no emoji; tokens in `app/globals.css`; shared `<Nav />` with a More menu.
+- UI (2.1): navy #101b33 / cream #f5f0e4 / orange #e8590c, Young Serif headlines + Inter UI, one 8px radius, no shadows except menus, no emoji. One stylesheet, `app/globals.css`, with tokens at the top (type, spacing, radius). Buttons: default, `.primary`, `.accent` (one headline action), `.sm`. Cards: `.card` (+ `state-action|upcoming|waiting|past`), `.flat`. Shared `MemberCard` (Discover, People). Panel `.reasons` = "Why you two should meet". `.sticky.bleed` = action bar that docks above the mobile tab bar. `<Nav minimal />` while a profile is unfinished. Never put backdrop-filter/filter/transform on `nav` (it breaks the fixed mobile tab bar).
 
 - Growth numbers: use views `complete_member` and `member_activity` (migrations/kave8-growth.sql) and `lib/growth.js`, never event counts. Source captured at first /profile load from cookies (`ref`, `circle`, `src` via /go/<source>).
 

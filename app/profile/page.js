@@ -41,17 +41,17 @@ export default async function Profile() {
   const linked = (await db.select().from(accounts).where(and(eq(accounts.userId, id), eq(accounts.provider, "linkedin")))).length > 0;
   return (
     <main>
-      <div className="who">
+      <Nav minimal={miss.length > 0} />
+      <div className="who" style={{ margin: "1rem 0" }}>
         {u?.image ? <img src={u?.image} alt="" width="56" height="56" referrerPolicy="no-referrer" /> : <div className="avatar">{(s.user.name || "?")[0]}</div>}
-        <div><h1>{s.user.name || "Welcome"}</h1>
-          {linked && <span className="badge">Connected with LinkedIn</span>}</div>
+        <div><h1 style={{ margin: 0 }}>{s.user.name || "Welcome"}</h1>
+          {linked && <span className="badge" style={{ marginLeft: 0 }}>Connected with LinkedIn</span>}</div>
       </div>
-      <Nav />
       {p?.linkedinUrl && <a href={p.linkedinUrl} target="_blank" rel="noopener noreferrer">View LinkedIn profile</a>}
       {!miss.length && <p className="meta">Know someone who'd enjoy a coffee like the ones you'll have here? <a href="/invite">Get your invite link</a></p>}
       {p?.foundingNo && <div className="card"><div className="who"><img className="badgeimg" src="/badges/founding-50.svg" alt="" width="72" height="72" /><div><h2>KAVE FOUNDING 50</h2><p style={{ margin: 0 }}>Member #{p.foundingNo}. Yours for good.</p></div></div></div>}
-      {miss.length > 0 && <div className="card"><b>Your profile is {done}% complete</b><div className="bar"><div style={{ width: done + "%" }} /></div><h2>You're almost on Kave!</h2><p>Complete your profile to start meeting interesting professionals{stats.foundingLeft > 0 ? ` and secure your chance to become one of the first 50 Kave members (${stats.foundingLeft} spots left)` : ""}.</p></div>}
-      {!miss.length && <p className="why">✓ Your account is set up and your profile is live.</p>}
+      {miss.length > 0 && <div className="card"><b>Your profile is {done}% complete</b><div className="bar" role="progressbar" aria-valuenow={done} aria-valuemin="0" aria-valuemax="100"><div style={{ width: done + "%" }} /></div><h2>You're almost on Kave!</h2><p>Complete your profile to start meeting interesting professionals{stats.foundingLeft > 0 ? ` and secure your chance to become one of the first 50 Kave members (${stats.foundingLeft} spots left)` : ""}.</p></div>}
+      {!miss.length && <p className="why">Your account is set up and your profile is live.</p>}
       {(win[id] || []).length > 0 && <div className="card"><h2>Monthly winner</h2><p><Flair cats={win[id]} /></p><p style={{ margin: 0 }}>You won last month, so you have special flair and priority in search all month.</p></div>}
       {!/\S+\s+\S+/.test(u?.name || "") && <p className="why">Add your first and last name below so people see who you are.</p>}
       {process.env.VAPID_PUBLIC_KEY && <PushButton vapid={process.env.VAPID_PUBLIC_KEY} />}
