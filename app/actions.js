@@ -157,16 +157,22 @@ export async function respond(fd) {
   revalidatePath("/matches");
 }
 export async function sendMessage(fd) {
-  const s = await auth(); if (!s) return; const id = fd.get("id"), text = t(fd.get("text"), 500); if (!text) return;
-  const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
-  const prev = (await db.select().from(messages).where(eq(messages.matchId, id))).sort((x, y) => y.at - x.at)[0];
-  await db.insert(messages).values({ matchId: id, fromId: s.user.id, text });
-  if (!prev || prev.fromId !== s.user.id) {
-    const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
-    await sendTemplate(ou?.email, "newMessage", { from: short(s.user.name, s.user.email), text, base: base() }); await notify(ou?.id, "New message from " + short(s.user.name, s.user.email), String(text).slice(0, 80), "/matches");
-  }
-  await track(s.user.id, "message_sent"); revalidatePath("/matches");
+  try {
+    const s = await auth(); if (!s) return { ok: false, error: "Sign in again" };
+    const id = fd.get("id"), text = t(fd.get("text"), 500); if (!text) return { ok: false, error: "Write something first" };
+    const [m] = await db.select().from(matches).where(eq(matches.id, id));
+    if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false, error: "Not your match" };
+    const prev = (await db.select().from(messages).where(eq(messages.matchId, id))).sort((x, y) => y.at - x.at)[0];
+    await db.insert(messages).values({ matchId: id, fromId: s.user.id, text });
+    try {
+      if (!prev || prev.fromId !== s.user.id) {
+        const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
+        await sendTemplate(ou?.email, "newMessage", { from: short(s.user.name, s.user.email), text, base: base() }); await notify(ou?.id, "New message from " + short(s.user.name, s.user.email), String(text).slice(0, 80), "/matches");
+      }
+    } catch (e) { console.error("[message] notify failed", e?.message); }
+    await track(s.user.id, "message_sent"); revalidatePath("/matches");
+    return { ok: true };
+  } catch (e) { console.error("[message] send failed", e?.message); return { ok: false, error: "Couldn't send. Try again." }; }
 }
 export async function toggleFree() {
   const s = await auth(); if (!s) return;

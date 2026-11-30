@@ -1,4 +1,3 @@
-import Prompts from "../Prompts";
 import Nav from "../Nav";
 import { short } from "@/lib/leaders";
 import { auth } from "@/auth";
@@ -9,6 +8,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { schedule, blockUser, checkIn, sendThanks, respond, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
 import BookForm from "../BookForm";
+import MsgForm from "../MsgForm";
+import { IL } from "../Icons";
 import { starters } from "@/lib/match";
 import { cafePins } from "@/lib/cafes";
 import { fmt, gcal } from "@/lib/fmt";
@@ -68,36 +69,34 @@ export default async function Matches() {
         <div className="who">
           <a href={"/member/" + o.p.userId}>{o.u.image ? <img src={o.u.image} alt={`Photo of ${oname}`} width="56" height="56" referrerPolicy="no-referrer" /> : <div className="avatar">{(o.u.name || "?")[0]}</div>}</a>
           <div><h2 style={{ margin: 0 }}><a href={"/member/" + o.p.userId} style={{ textDecoration: "none" }}>{oname}</a></h2><p className="role" style={{ margin: 0 }}>{o.p.headline}</p></div>
+          <span className="ibs"><IL href={"/member/" + o.p.userId} n="user" label="View profile" />{o.p.linkedinUrl && <IL href={o.p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" />}</span>
         </div>
         {next && <p className={"next" + (state === "action" ? " act" : "")}>{next}</p>}
         {m.status === "proposed" && <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place} · {m.proposedBy === me ? "You suggested this" : "They suggested this"}</p>
           <form action={respond}><input type="hidden" name="id" value={m.id} /><div className="actions">{m.proposedBy !== me && <button name="a" value="accept" className="primary">Accept this time</button>}<button name="a" value="cancel">{m.proposedBy === me ? "Withdraw" : "Decline"}</button></div></form></div>}
         {booked(m) && <>
           <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place}</p></div>
-          <div className="links-row">
-            {future(m) && m.place && <a href={"https://www.google.com/maps/dir/?api=1&destination=" + dest} target="_blank" rel="noopener noreferrer">Get directions</a>}
-            {gcal(m) && <a href={gcal(m)}>Add to calendar</a>}
-            <a href={`https://wa.me/?text=${encodeURIComponent("Coffee booked on kave https://" + host + "/card/" + m.id)}`}>Share on WhatsApp</a>
-            <a href={`/card/${m.id}`}>Coffee card</a>
-            <a href={`/coffee/${m.id}`}>Cheat sheet</a>
+          <div className="ibs row-i">
+            {future(m) && m.place && <IL href={"https://www.google.com/maps/dir/?api=1&destination=" + dest} n="pin" label="Directions" target="_blank" rel="noopener noreferrer" />}
+            {gcal(m) && <IL href={gcal(m)} n="calendar" label="Add to calendar" />}
+            <IL href={`https://wa.me/?text=${encodeURIComponent("Coffee booked on kave https://" + host + "/card/" + m.id)}`} n="share" label="Share on WhatsApp" />
+            <IL href={`/card/${m.id}`} n="card" label="Coffee card" />
+            <IL href={`/coffee/${m.id}`} n="book" label="Cheat sheet" />
           </div>
           {m.place && future(m) && <details open={state === "upcoming"}><summary>Map</summary><iframe title={"Map of " + m.place} src={"https://www.google.com/maps?q=" + dest + "&output=embed"} width="100%" height="180" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></details>}
           {m.met == null && !future(m) && <form action={checkIn}><input type="hidden" name="id" value={m.id} />
             <div className="actions"><button name="met" value="yes" className="primary">Yes, we met</button><button name="met" value="no">It didn't happen</button></div></form>}
           {m.met === true && <>
             {th.filter((x) => x.fromId !== me).map((x) => <div key={x.fromId}><p className="why">{x.text}</p>{x.isPublic && !x.hidden && <form action={hideThanks}><input type="hidden" name="id" value={m.id} /><button className="sm">Hide from my profile</button></form>}</div>)}
-            {!th.some((x) => x.fromId === me) && <form action={sendThanks}><input type="hidden" name="id" value={m.id} /><label htmlFor={"thanks-" + m.id}>Say thanks</label><input id={"thanks-" + m.id} name="text" maxLength={140} placeholder="Say thanks in one line" required /><label className="check"><input type="checkbox" name="public" />Also show it on their profile</label><button className="primary">Send thanks</button></form>}
-            <p className="hint">Enjoyed it? <a href="/invite">Invite someone who'd enjoy a coffee like this</a>.</p>
+            {!th.some((x) => x.fromId === me) && <form action={sendThanks}><input type="hidden" name="id" value={m.id} /><input id={"thanks-" + m.id} name="text" maxLength={140} placeholder="Say thanks in one line" required /><label className="check"><input type="checkbox" name="public" />Show on their profile</label><button className="primary">Send thanks</button></form>}
           </>}
           {m.met === false && <p className="meta">Thanks for checking in.</p>}
         </>}
         {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} cafes={near} schedule={schedule} hood={place} center={pins.center} pins={pins.pins} />}
-        {o.p.about && !booked(m) && m.status !== "proposed" && <p className="meta">{o.p.about}</p>}
-        {!(m.met != null) && <Prompts p={o.p} />}
         {m.met == null && <>
           <details open={lastTheirs}><summary>Messages{thread.length > 0 ? ` (${thread.length})` : ""}</summary>
             <div className="thread">{thread.map((x) => <p key={x.id} className={x.fromId === me ? "" : "theirs"}><b>{x.fromId === me ? "You" : oname}:</b> {x.text}</p>)}</div>
-            <form action={sendMessage}><input type="hidden" name="id" value={m.id} /><label htmlFor={"msg-" + m.id} className="hint" style={{ fontWeight: 400 }}>Say hi, one line</label><input id={"msg-" + m.id} name="text" maxLength={500} placeholder="Say hi, one line" required /><button>Send message</button></form>
+            <MsgForm id={m.id} />
           </details>
           <details><summary>Topics to get you talking</summary><ul>{starters(mine, o.p).map((q) => <li key={q}>{q}</li>)}</ul></details>
         </>}
@@ -120,7 +119,6 @@ export default async function Matches() {
         <a href="#past"><b>{pastDone.length}</b> past</a>
       </div>
       <p className="meta">{ms.filter((x) => x.met === true).length} had so far · <a href="/invite">{invited} {invited === 1 ? "friend" : "friends"} invited</a></p>
-      {near.length > 0 && <p className="hint">Cafés near {place}: {near.join(", ")}. Map data © OpenStreetMap contributors</p>}
       <datalist id="cafes">{near.map((c) => <option key={c} value={c} />)}</datalist>
 
       <Sec id="action" title="Action needed" n={pendingCount} note="Waiting on you" empty={<><b>Nothing waiting on you.</b> Head to <a href="/discover">Discover</a> to meet someone new.</>}>

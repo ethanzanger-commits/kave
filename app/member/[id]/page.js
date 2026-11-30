@@ -6,6 +6,7 @@ import { redirect, notFound } from "next/navigation";
 import Nav from "../../Nav";
 import Flair from "../../Flair";
 import Prompts from "../../Prompts";
+import { IL } from "../../Icons";
 import { swipe, blockUser, toggleSave } from "../../actions";
 import { winnerMap, isNewProfile, short } from "@/lib/leaders";
 import { reasons } from "@/lib/match";
@@ -54,6 +55,7 @@ export default async function Member({ params }) {
         <div className="body">
           <h1 className="title" style={{ marginTop: 0 }}>{name}</h1>
           <p className="role" style={{ fontSize: "1.1rem" }}>{[p.headline, p.company].filter(Boolean).join(" at ")}</p>
+          {(m || !other) && p.linkedinUrl && <p className="ibs" style={{ marginLeft: 0 }}><IL href={p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" /></p>}
           <ul className="facts">{[cityOf(p), p.industry].filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul>
           <p className="chips"><Flair cats={win[id]} isNew={isNewProfile(p)} />{p.foundingNo && <span className="badge">Founding 50 #{p.foundingNo}</span>}{freeNow && <span className="chip live">Free this week</span>}</p>
           {other && <section className="reasons" aria-label="Why you two should meet"><h3>Why you two should meet</h3>
