@@ -18,7 +18,7 @@ export default async function Experiments() {
       {err && <p className="why">{err}</p>}
       <form action={createExperiment} className="card">
         <h2>New test</h2>
-        <label>What are you trying?<input name="name" required maxLength={120} placeholder="LinkedIn post with founding 50 offer" /></label>
+        <label>What are you trying?<input name="name" required maxLength={120} placeholder="LinkedIn post after first coffee" /></label>
         <label>What do you expect to happen, and why?<textarea name="hypothesis" rows={2} maxLength={400} /></label>
         <label>Channel (optional, e.g. linkedin)<input name="channel" maxLength={30} /></label>
         <label>Starts<input name="startsOn" type="date" /></label>

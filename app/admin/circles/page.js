@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/isAdmin";
 import AdminNav from "../AdminNav";
 import { auth } from "@/auth";
 import { client } from "@/db";
@@ -5,7 +6,7 @@ import { redirect } from "next/navigation";
 import { createCircle } from "../actions";
 export default async function AdminCircles() {
   const s = await auth();
-  if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  if (!s || !isAdmin(s.user.email)) redirect("/");
   let list = []; try { list = await client`select c.slug, c.name, (select count(*) from circle_member m where m."circleSlug" = c.slug)::int as n from circle c order by c.at`; } catch {}
   return (
     <main>

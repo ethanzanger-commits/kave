@@ -24,7 +24,7 @@ export default async function Home() {
           <p className="lead">Kave introduces you to professionals across Israel, and tells you why you two should meet. When you both say yes, you pick a café and go.</p>
           <AuthForm id="email" cta="Get started, it's free" tone="accent" />
           <p className="hint" style={{ marginTop: ".8rem" }}>Free for individual members. <a href="#how">See how it works</a></p>
-          {stats.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span>{stats.foundingLeft > 0 && stats.foundingLeft < 50 && <span><b>{stats.foundingLeft}</b>Founding 50 spots left</span>}</p>}
+          {stats.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span></p>}
         </div>
         <div>
           <div className="intro-card" aria-label="Example introduction, illustrative">
@@ -40,7 +40,7 @@ export default async function Home() {
       {faces.length >= 3 && <section aria-label="Members"><h2>People on Kave</h2><ul className="members-strip">{faces.slice(0, 4).map((f) => <li key={f.id}><div className="photo-frame"><img src={"/api/photo/" + f.id} alt="" width="240" height="300" loading="lazy" /></div><b>{short(f.name, f.email)}</b><small>{f.headline}</small></li>)}</ul></section>}
       <section id="how"><h2>How it works</h2>
         <ol className="steps2">
-          <li><span><b>Tell us a little about you.</b> Name, photo, city, what you do. A CV can fill in the rest. About two minutes.</span></li>
+          <li><span><b>Tell us a little about you.</b> Name, photo, city and a headline. About a minute. Add the rest whenever you like.</span></li>
           <li><span><b>See who you should meet, and why.</b> Every introduction shows what you have in common and what you could learn from each other.</span></li>
           <li><span><b>Pick a café and a time.</b> When you both say yes, you choose a public café and go. No feeds, no pitching.</span></li>
         </ol>

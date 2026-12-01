@@ -4,7 +4,8 @@ import { profiles, users } from "@/schema";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { missing } from "@/lib/complete";
-import ShareCard from "../ShareCard";
+import ShareMoment from "../ShareMoment";
+import Icon from "../Icon";
 export const metadata = { title: "You're in · Kave" };
 export default async function Welcome() {
   const s = await auth(); if (!s?.user?.id) redirect("/");
@@ -15,11 +16,10 @@ export default async function Welcome() {
     <main>
       <p className="logo">kave<span>.</span></p>
       <h1>You're in{s.user.name ? `, ${s.user.name.split(" ")[0]}` : ""}.</h1>
-      <p className="lead">Your account is set up and your profile is live.</p>
-      {p.foundingNo && <div className="card"><div className="who"><img className="badgeimg" src="/badges/founding-50.svg" alt="" width="72" height="72" /><div><h2>KAVE FOUNDING 50</h2><p style={{ margin: 0 }}>Member #{p.foundingNo}. Yours for good.</p></div></div></div>}
-      <a className="cta" href="/discover">Meet people</a>
-      <ShareCard code={p.refCode} />
-      <p><a href="/profile">Edit my profile</a> · <a href="/how-to">How it works</a></p>
+      <p className="lead">Your profile is live.</p>
+      <a className="btn accent" href="/discover"><Icon n="coffee" /> Meet your first pick</a>
+      {p.refCode && <ShareMoment code={p.refCode} moment="profile" />}
+      <p className="meta"><a href="/profile#more"><Icon n="user" /> Add more about you</a> · <a href="/how-to">How it works</a></p>
     </main>
   );
 }

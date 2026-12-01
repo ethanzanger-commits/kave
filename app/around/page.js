@@ -4,6 +4,7 @@ import { profiles, users, swipes, blocks } from "@/schema";
 import { eq, ne, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { missing } from "@/lib/complete";
+import { memberIds } from "@/lib/members";
 import { reasons } from "@/lib/match";
 import Nav from "../Nav";
 import MemberCard from "../MemberCard";
@@ -23,7 +24,8 @@ export default async function Around({ searchParams }) {
   if (missing(mine, meU?.image).length) redirect("/profile");
   const seen = new Set((await db.select({ t: swipes.to }).from(swipes).where(eq(swipes.from, me))).map((x) => x.t));
   (await db.select().from(blocks).where(or(eq(blocks.from, me), eq(blocks.to, me)))).forEach((b) => seen.add(b.from === me ? b.to : b.from));
-  const rows = (await db.select({ p: profiles, u: users }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(300)).filter((r) => r.p.ageOk && r.p.about);
+  const ok = await memberIds(client);
+  const rows = (await db.select({ p: profiles, u: users }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
   const win = await winnerMap(client);
   const cities = {}; rows.forEach((r) => { const c = cityOf(r.p) || "Elsewhere"; cities[c] = (cities[c] || 0) + 1; });
   const industries = [...new Set(rows.map((r) => r.p.industry).filter(Boolean))].sort();
@@ -46,7 +48,7 @@ export default async function Around({ searchParams }) {
     <main className="wide">
       <Nav />
       <h1 className="title">People</h1>
-      <p className="lead">{rows.length} {rows.length === 1 ? "member" : "members"} across Israel. Ask anyone for a coffee, or open their profile first.</p>
+      <p className="lead">{ok.size} {ok.size === 1 ? "member" : "members"} across Israel. Ask anyone for a coffee, or open their profile first.</p>
       <form className="filterbar" method="get" action="/around">
         <label>City<select name="city" defaultValue={city}><option value="">All cities</option>{Object.entries(cities).map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}</select></label>
         <label>Industry<select name="industry" defaultValue={industry}><option value="">Any industry</option>{industries.map((i) => <option key={i} value={i}>{i}</option>)}</select></label>

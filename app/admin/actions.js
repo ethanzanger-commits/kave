@@ -1,8 +1,9 @@
 "use server";
 import { auth } from "@/auth";
+import { isAdmin } from "@/lib/isAdmin";
 import { client } from "@/db";
 import { revalidatePath } from "next/cache";
-async function admin() { const s = await auth(); if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) throw new Error("Admin only"); }
+async function admin() { const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only"); }
 export async function createCircle(fd) {
   await admin();
   const name = String(fd.get("name") || "").trim().slice(0, 60), blurb = String(fd.get("blurb") || "").trim().slice(0, 200);
@@ -35,4 +36,20 @@ export async function updateExperiment(fd) {
   const status = ["planned", "running", "done"].includes(fd.get("status")) ? fd.get("status") : "running";
   await client`update experiment set status = ${status}, result = ${String(fd.get("result") || "").slice(0, 600) || null}, learnings = ${String(fd.get("learnings") || "").slice(0, 600) || null} where id = ${String(fd.get("id"))}`;
   revalidatePath("/admin/experiments");
+}
+
+// Stories and spotlights. A story is never shown until approved; details (name, headline, photo) only go out when the member consented.
+export async function reviewStory(fd) {
+  await admin();
+  const id = String(fd.get("id")), act = String(fd.get("a"));
+  const [st] = await client`select "consentDetails" from story where id = ${id}`; if (!st) return;
+  if (act === "approve") await client`update story set status = 'approved', "reviewedAt" = now() where id = ${id}`;
+  else if (act === "reject") await client`update story set status = 'rejected', spotlight = false, "reviewedAt" = now() where id = ${id}`;
+  else if (act === "spotlight" && st.consentDetails) await client`update story set status = 'approved', spotlight = true, "reviewedAt" = now() where id = ${id}`;
+  else if (act === "unspotlight") await client`update story set spotlight = false where id = ${id}`;
+  else if (act === "published") {
+    const u = String(fd.get("postUrl") || "").trim();
+    await client`update story set status = 'published', "publishedAt" = now(), "postUrl" = ${/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(u) ? u.slice(0, 300) : null} where id = ${id} and status in ('approved', 'published')`;
+  }
+  revalidatePath("/admin/stories");
 }

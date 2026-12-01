@@ -13,7 +13,6 @@ export default function ProfileForm({ initial, image }) {
     skills: initial.skills || [], availability: initial.availability || [], experience: initial.experience || [], education: initial.education || [] });
   const [msg, setMsg] = useState("");
   const editing = !!initial.ageOk; // existing members edit everything on one page
-  const [step, setStep] = useState(editing ? 0 : 1);
   const set = (k) => (e) => setD({ ...d, [k]: e.target.value });
   const drop = (k, i) => setD({ ...d, [k]: d[k].filter((_, n) => n !== i) });
   async function onFile(e) {
@@ -50,19 +49,16 @@ export default function ProfileForm({ initial, image }) {
       else setMsg("Couldn't match your city. Pick it from the list.");
     }, () => setMsg("Location blocked. Pick your city from the list."), { timeout: 10000 });
   }
-  async function save(e) { e.preventDefault(); if (step === 1) { if (!need1.length) setStep(2); return; } setMsg("Saving…"); try { const r = await saveProfile(d); if (r?.first) router.push("/welcome"); else setMsg("Saved ✓ Your profile is up to date."); } catch { setMsg("Couldn't save. Check the fields above and try again."); } }
-  const need1 = [!/\S+\s+\S+/.test(d.name || "") && "first and last name", !photo && "profile photo", !d.city && "city", !d.headline?.trim() && "headline"].filter(Boolean);
-  const need = [!/\S+\s+\S+/.test(d.name || "") && "first and last name", !photo && "profile photo", !d.city && "city", !d.headline?.trim() && "headline", !d.about?.trim() && "about me", d.skills.length === 0 && "at least one skill", !d.ageOk && "18+ confirmation"].filter(Boolean);
+  async function save(e) { e.preventDefault(); if (need.length) return; setMsg("Saving…"); try { const r = await saveProfile(d); if (r?.first) router.push("/welcome"); else setMsg("Saved. Your profile is up to date."); } catch (err) { setMsg(/photo|city|headline|18|name/i.test(err?.message || "") ? err.message : "Couldn't save. Check the fields above and try again."); } }
+  const need = [!/\S+\s+\S+/.test(d.name || "") && "first and last name", !photo && "profile photo", !d.city && "city", !d.headline?.trim() && "headline", !d.ageOk && "18+ confirmation"].filter(Boolean);
   const L = (label, k, ph, required) => <label>{label}{required && <> <span className="req" aria-hidden="true">*</span></>}<input value={d[k] || ""} onChange={set(k)} placeholder={ph} required={!!required} /></label>;
   const pos = [d.headline, d.company].filter(Boolean).join(" at ");
   const Hint = ({ children }) => <p className="hint">{children}</p>;
   const Check = ({ checked, onChange, children }) => <label className="check"><input type="checkbox" checked={checked} onChange={onChange} /><span>{children}</span></label>;
   return (
     <form onSubmit={save}>
-      {!editing && <>
-        <div className="steps-bar" aria-hidden="true"><div className="on"><i /><span>1. The basics</span></div><div className={step === 2 ? "on" : ""}><i /><span>2. About you</span></div></div>
-        <p className="stepnote"><b>Step {step} of 2.</b> {step === 1 ? "Four things, about a minute." : "This is what makes your introductions good. Optional fields can wait."}</p></>}
-      {step !== 2 && <>
+      {!editing && <p className="stepnote"><b>Four things, one minute.</b> The rest can wait.</p>}
+      {<>
         <p className="hint"><span className="req">*</span> Required</p>
         {L("Your name (first and last)", "name", "e.g. Dana Cohen", true)}
         <div className="photo-pick">
@@ -78,19 +74,20 @@ export default function ProfileForm({ initial, image }) {
           <label className="drop">Drop your CV here<br /><small>PDF, Word, or your LinkedIn data ZIP. You review everything before it's saved.</small>
             <input type="file" accept=".zip,.pdf,.docx" onChange={onFile} /></label></details>
       </>}
-      {step === 1 && <div className="sticky bleed">
-        {msg && <p role="status" style={{ margin: "0 0 .5rem" }}><b>{msg}</b></p>}
-        {need1.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Still needed: {need1.join(", ")}</p>}
-        <button type="button" className="primary" disabled={need1.length > 0} onClick={() => { setStep(2); setMsg(""); window.scrollTo({ top: 0 }); }}>Continue</button>
-      </div>}
-      {step !== 1 && <>
-        {!editing && <button type="button" className="sm" onClick={() => setStep(1)} style={{ marginBottom: ".6rem" }}>Back</button>}
+      {!editing && <>
+        <Check checked={!!d.ageOk} onChange={(e) => setD({ ...d, ageOk: e.target.checked })}>I'm 18 or older and agree to the <a href="/terms">Terms</a> <span className="req" aria-hidden="true">*</span></Check>
+        <div className="sticky bleed">
+          {msg && <p role="status" style={{ margin: "0 0 .5rem" }}><b>{msg}</b></p>}
+          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Needed: {need.join(", ")}</p>}
+          <button className="primary" disabled={need.length > 0}>Continue</button>
+        </div></>}
+      {editing && <>
         {editing && <p className="hint"><span className="req">*</span> Required</p>}
         <div className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
-          <h2>About you</h2>
-          <label>About me <span className="req" aria-hidden="true">*</span><textarea maxLength={600} value={d.about || ""} onChange={set("about")} placeholder="A few friendly, professional lines about you" /></label>
+          <h2>About you</h2><p className="hint">Optional.</p>
+          <label>About me<textarea maxLength={600} value={d.about || ""} onChange={set("about")} placeholder="A few friendly, professional lines about you" /></label>
           <button type="button" className="sm" style={{ marginTop: ".5rem" }} onClick={() => { setD({ ...d, about: draft(d) }); setMsg("We drafted a bio from your details. Edit it so it sounds like you."); }}>Suggest a bio</button>
-          <label>Skills <span className="req" aria-hidden="true">*</span></label>
+          <label>Skills</label>
           <p>{d.skills.map((sk, i) => <span className="chip" key={sk + i}>{sk} <button type="button" aria-label={"Remove " + sk} onClick={() => drop("skills", i)}>×</button></span>)}</p>
           <input placeholder="Add a skill, press Enter" aria-label="Add a skill" enterKeyHint="done" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const v = e.target.value.trim(); if (v && !d.skills.includes(v)) setD({ ...d, skills: [...d.skills, v] }); e.target.value = ""; } }} />
           <Hint>Skills are the strongest signal we use to find people you'd click with.</Hint>
@@ -120,7 +117,6 @@ export default function ProfileForm({ initial, image }) {
           <h2>Privacy and emails</h2>
           <Check checked={!!d.showOnHome} onChange={(e) => setD({ ...d, showOnHome: e.target.checked })}>Show my photo, first name and headline on the Kave homepage (optional)</Check>
           <Check checked={d.weekly !== false} onChange={(e) => setD({ ...d, weekly: e.target.checked })}>Email me a weekly coffee pick</Check>
-          <Check checked={!!d.ageOk} onChange={(e) => setD({ ...d, ageOk: e.target.checked })}>I'm 18 or older and agree to the <a href="/terms">Terms</a> <span className="req" aria-hidden="true">*</span></Check>
         </div>
         <section className="preview" aria-label="Profile preview">
           <h2>How others will see you</h2>
@@ -132,8 +128,8 @@ export default function ProfileForm({ initial, image }) {
         </section>
         <div className="sticky bleed">
           {msg && <p role="status" style={{ margin: "0 0 .5rem" }}><b>{msg}</b></p>}
-          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Still needed: {need.join(", ")}</p>}
-          <button className="primary" disabled={need.length > 0}>{editing ? "Save profile" : "Save and find my first introductions"}</button>
+          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Needed: {need.join(", ")}</p>}
+          <button className="primary" disabled={need.length > 0}>Save profile</button>
         </div>
       </>}
     </form>

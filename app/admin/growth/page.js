@@ -1,8 +1,10 @@
+import { isAdmin } from "@/lib/isAdmin";
 import AdminNav from "../AdminNav";
 import { auth } from "@/auth";
 import { client } from "@/db";
 import { redirect } from "next/navigation";
 import { communityStats } from "@/lib/community";
+import { accountCount } from "@/lib/members";
 import { reminderCfg } from "@/lib/settings";
 import { missing } from "@/lib/complete";
 import { toggleReminders, saveReminderSettings } from "../actions";
@@ -10,7 +12,7 @@ const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const Row = ({ k, v, sub }) => <p style={{ margin: ".35rem 0" }}><b>{k}:</b> {v}{sub ? <small> ({sub})</small> : null}</p>;
 export default async function Growth() {
   const s = await auth();
-  if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  if (!s || !isAdmin(s.user.email)) redirect("/");
   let m, top = [], cfg, err = "";
   const stats = await communityStats(client);
   try {
@@ -38,7 +40,7 @@ export default async function Growth() {
     inc = rows.map((r) => ({ ...r, miss: missing(r, r.image) })).filter((r) => r.miss.length);
     inc.forEach((r) => r.miss.forEach((x) => { gaps[x] = (gaps[x] || 0) + 1; }));
   } catch {}
-  const regs = m?.registrations || 0;
+  const regs = m ? await accountCount(client).catch(() => m.registrations) : 0;
   return (
     <main>
       <AdminNav />
@@ -46,11 +48,9 @@ export default async function Growth() {
       {err && <p className="why">{err}</p>}
       {m && <>
         <div className="card"><h2>Profiles</h2>
-          <Row k="Total registrations" v={regs} />
-          <Row k="Completed profiles" v={stats.count} sub={pct(stats.count, regs) + "% completion rate"} />
-          <Row k="Incomplete profiles" v={Math.max(0, regs - stats.count)} />
-          <Row k="Founding 50" v={`${50 - stats.foundingLeft} of 50 claimed`} />
-          <div className="bar"><div style={{ width: pct(50 - stats.foundingLeft, 50) + "%" }} /></div>
+          <Row k="Registered accounts" v={regs} sub="no demo, test or duplicate accounts" />
+          <Row k="Members (photo, city, headline, 18+)" v={stats.count} sub={pct(stats.count, regs) + "% completion rate"} />
+          <Row k="Not yet members" v={Math.max(0, regs - stats.count)} />
           <Row k="Next milestone" v={`${stats.count} of ${stats.target}`} /></div>
         <div className="card"><h2>Referrals</h2>
           <Row k="Invite share taps (clicks, not sign-ups)" v={m.shares} />

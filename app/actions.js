@@ -1,7 +1,7 @@
 "use server";
+import { isAdmin } from "@/lib/isAdmin";
 import { auth, signOut } from "@/auth";
 import { db, client } from "@/db";
-import { awardFounding } from "@/lib/founding";
 import { AV_KEYS } from "@/lib/avail";
 import { CITIES } from "@/lib/cities";
 import { profiles, accounts, users, swipes, matches, blocks, thanks, events, messages, intros } from "@/schema";
@@ -25,9 +25,9 @@ export async function saveProfile(d) {
   if (!pu?.image) throw new Error("Add a profile photo");
   if (!/\S+\s+\S+/.test(d.name || "")) throw new Error("Add your first and last name");
   await db.update(users).set({ name: t(d.name, 80) }).where(eq(users.id, s.user.id));
-  if (!t(d.about) || !t(d.headline) || !CITIES.includes(d.city) || !(d.skills || []).length) throw new Error("Complete your profile");
+  if (!t(d.headline) || !CITIES.includes(d.city)) throw new Error("Add your city and a headline");
   await track(s.user.id, "profile_saved");
-  const v = { ageOk: true, about: t(d.about, 600), lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
+  const v = { ageOk: true, about: t(d.about, 600) || null, lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
     linkedinUrl: li(d.linkedinUrl), skills: (d.skills || []).slice(0, 50), experience: (d.experience || []).slice(0, 30),
     education: (d.education || []).slice(0, 10), updatedAt: new Date() };
   const ref = (await cookies()).get("ref")?.value; let invitedBy = null;
@@ -37,16 +37,15 @@ export async function saveProfile(d) {
   const first = !prev?.ageOk;
   const vv = first ? { ...v, completedAt: new Date() } : v;
   await db.insert(profiles).values({ userId: s.user.id, ...vv, refCode: Math.random().toString(36).slice(2, 8), invitedBy }).onConflictDoUpdate({ target: profiles.userId, set: vv });
-  const fn = await awardFounding(client, s.user.id);
   const cs = (await cookies()).get("circle")?.value;
   if (cs && /^[a-z0-9-]{1,40}$/.test(cs)) await joinCircle(client, cs, s.user.id);
   if (first) {
     await track(s.user.id, "profile_completed");
     if (invitedBy) await track(invitedBy, "referral_completed");
-    await sendTemplate(s.user.email, "welcome", { name: s.user.name, founding: fn, base: base() });
+    await sendTemplate(s.user.email, "welcome", { name: s.user.name, base: base() });
   }
   revalidatePath("/profile");
-  return { first, founding: fn };
+  return { first };
 }
 export async function disconnectLinkedIn() {
   const s = await auth(); if (!s) return;
@@ -85,7 +84,7 @@ export async function schedule(fd) {
   revalidatePath("/matches");
 }
 export async function loadDemo() {
-  const s = await auth(); if (!s || s.user.email !== process.env.ADMIN_EMAIL) throw new Error("Admin only");
+  const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only");
   const N = ["Noa", "Dan", "Maya", "Eitan", "Shira", "Yoni", "Tal", "Lior", "Avi", "Dana"], C = ["Jerusalem", "Tel Aviv", "Modi'in", "Beit Shemesh"];
   const R = ["Founder", "Marketer", "Developer", "Recruiter", "Investor", "Operator"], K = ["growth", "partnerships", "B2B SaaS", "AdTech", "fintech", "AI", "product", "sales"];
   for (let i = 0; i < 30; i++) {
@@ -141,6 +140,38 @@ export async function trackEvent(name) {
   const s = await auth(); if (!s || !["invite_shared", "card_shared", "profile_opened"].includes(name)) return;
   await track(s.user.id, name);
   if (name === "invite_shared" || name === "card_shared") await track(s.user.id, "referral_shared");
+}
+
+// Share moments. "initiated" means the member opened a share action; "published" means they confirmed a LinkedIn post (optionally with its URL).
+const CHANNELS = ["linkedin", "whatsapp", "copy", "native", "card"], MOMENTS = ["profile", "booked", "coffee", "milestone", "invite"];
+export async function logShare(channel, moment) {
+  const s = await auth(); if (!s || !CHANNELS.includes(channel) || !MOMENTS.includes(moment)) return null;
+  await track(s.user.id, moment === "invite" ? "invite_shared" : "card_shared"); await track(s.user.id, "referral_shared");
+  try { const [r] = await client`insert into share ("userId", channel, moment) values (${s.user.id}, ${channel}, ${moment}) returning id`; return r.id; } catch { return null; }
+}
+export async function confirmPosted(id, url) {
+  const s = await auth(); if (!s || !id) return false;
+  const u = String(url || "").trim(), ok = !u || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/(posts|feed\/update|pulse)\//i.test(u);
+  if (!ok) return false;
+  try { await client`update share set status = 'published', "publishedAt" = now(), "postUrl" = ${u.slice(0, 300) || null} where id = ${id} and "userId" = ${s.user.id} and channel = 'linkedin'`; await track(s.user.id, "share_published"); return true; } catch { return false; }
+}
+// Coffee stories: optional, reviewed by an admin before anything is shown, and personal details need their own consent.
+export async function submitStory(fd) {
+  const s = await auth(); if (!s) return; const me = s.user.id, id = fd.get("id");
+  const [m] = await db.select().from(matches).where(eq(matches.id, id));
+  if (!m || m.met !== true || (m.a !== me && m.b !== me)) return;
+  const body = t(fd.get("body"), 600); if (!body || body.length < 20 || fd.get("consentStory") !== "on") return;
+  try {
+    await client`insert into story ("userId", "matchId", body, "consentStory", "consentDetails") values (${me}, ${id}, ${body}, true, ${fd.get("consentDetails") === "on"})
+      on conflict ("matchId", "userId") where "matchId" is not null do update set body = excluded.body, "consentDetails" = excluded."consentDetails", status = 'pending', spotlight = false, "postUrl" = null, "reviewedAt" = null, "publishedAt" = null`;
+    await track(me, "story_submitted");
+  } catch (e) { console.error("[story] save failed", e?.message); }
+  revalidatePath("/matches");
+}
+export async function withdrawStory(fd) {
+  const s = await auth(); if (!s) return;
+  try { await client`delete from story where id = ${String(fd.get("id"))} and "userId" = ${s.user.id}`; } catch {}
+  revalidatePath("/matches");
 }
 
 const base = () => process.env.APP_URL || "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL;
