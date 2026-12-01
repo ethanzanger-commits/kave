@@ -4,6 +4,7 @@ import { profiles, matches, swipes, blocks } from "@/schema";
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { loadDemo } from "../actions";
+import AdminNav from "./AdminNav";
 import { client } from "@/db";
 import { memberCount, accountCount } from "@/lib/members";
 const n = async (q) => Number((await q)[0].c);
@@ -17,8 +18,8 @@ export default async function Admin() {
   const reports = await n(db.select({ c: sql`count(*)` }).from(blocks).where(eq(blocks.reason, "report")));
   const active = await n(db.select({ c: sql`count(distinct ${swipes.from})` }).from(swipes));
   return (
-    <main><h1>Admin</h1>
-      <p><a href="/admin/analytics">Analytics dashboard</a></p>
+    <main><AdminNav /><h1>Admin</h1>
+      <p><a href="/admin/analytics">Analytics dashboard</a> · <a href="/admin/stories">Coffee stories</a></p>
       <p>Members: {real} · Registered accounts: {accounts} · Demo people: {demo}</p>
       <p>Matches: {ms} · Coffees booked: {booked}</p>
       <p>Coffees that happened: {met} · Open reports: {reports}</p>
