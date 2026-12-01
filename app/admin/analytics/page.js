@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/isAdmin";
 import AdminNav from "../AdminNav";
 import { auth } from "@/auth";
 import { client } from "@/db";
@@ -9,7 +10,7 @@ import { sharingReport } from "@/lib/growthLoop";
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 export default async function Analytics() {
   const s = await auth();
-  if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  if (!s || !isAdmin(s.user.email)) redirect("/");
   let f, weeks = [], active = [], ev = [], ttm = null, ret = null, err = "", rep = null, repErr = "";
   try {
     [[f], weeks, active, ev, [ttm], ret] = await Promise.all([

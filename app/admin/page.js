@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/isAdmin";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { profiles, matches, swipes, blocks } from "@/schema";
@@ -9,7 +10,7 @@ import { client } from "@/db";
 import { memberCount, accountCount } from "@/lib/members";
 const n = async (q) => Number((await q)[0].c);
 export default async function Admin() {
-  const s = await auth(); if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  const s = await auth(); if (!s || !isAdmin(s.user.email)) redirect("/");
   const real = await memberCount(client), accounts = await accountCount(client);
   const demo = await n(db.select({ c: sql`count(*)` }).from(profiles).where(eq(profiles.isDemo, true)));
   const ms = await n(db.select({ c: sql`count(*)` }).from(matches));

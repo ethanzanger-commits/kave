@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/isAdmin";
 import AdminNav from "../AdminNav";
 import { auth } from "@/auth";
 import { client } from "@/db";
@@ -11,7 +12,7 @@ const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const Row = ({ k, v, sub }) => <p style={{ margin: ".35rem 0" }}><b>{k}:</b> {v}{sub ? <small> ({sub})</small> : null}</p>;
 export default async function Growth() {
   const s = await auth();
-  if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  if (!s || !isAdmin(s.user.email)) redirect("/");
   let m, top = [], cfg, err = "";
   const stats = await communityStats(client);
   try {

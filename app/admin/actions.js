@@ -1,8 +1,9 @@
 "use server";
 import { auth } from "@/auth";
+import { isAdmin } from "@/lib/isAdmin";
 import { client } from "@/db";
 import { revalidatePath } from "next/cache";
-async function admin() { const s = await auth(); if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) throw new Error("Admin only"); }
+async function admin() { const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only"); }
 export async function createCircle(fd) {
   await admin();
   const name = String(fd.get("name") || "").trim().slice(0, 60), blurb = String(fd.get("blurb") || "").trim().slice(0, 200);

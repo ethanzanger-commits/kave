@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/isAdmin";
 import { auth, signOut } from "@/auth";
 import { db, client } from "@/db";
 import { AV_KEYS } from "@/lib/avail";
@@ -83,7 +84,7 @@ export async function schedule(fd) {
   revalidatePath("/matches");
 }
 export async function loadDemo() {
-  const s = await auth(); if (!s || s.user.email !== process.env.ADMIN_EMAIL) throw new Error("Admin only");
+  const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only");
   const N = ["Noa", "Dan", "Maya", "Eitan", "Shira", "Yoni", "Tal", "Lior", "Avi", "Dana"], C = ["Jerusalem", "Tel Aviv", "Modi'in", "Beit Shemesh"];
   const R = ["Founder", "Marketer", "Developer", "Recruiter", "Investor", "Operator"], K = ["growth", "partnerships", "B2B SaaS", "AdTech", "fintech", "AI", "product", "sales"];
   for (let i = 0; i < 30; i++) {

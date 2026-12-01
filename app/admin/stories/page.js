@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/isAdmin";
 import AdminNav from "../AdminNav";
 import { auth } from "@/auth";
 import { client } from "@/db";
@@ -8,7 +9,7 @@ export const metadata = { title: "Stories · Kave admin" };
 const ORDER = { pending: 0, approved: 1, published: 2, rejected: 3 };
 export default async function Stories() {
   const s = await auth();
-  if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
+  if (!s || !isAdmin(s.user.email)) redirect("/");
   let rows = [], err = "";
   try { rows = await client`select st.id, st.body, st."consentDetails", st.status, st.spotlight, st."postUrl", st.at, u.name, u.email, (u.image is not null) as has_photo, p.headline, p.city from story st join "user" u on u.id = st."userId" left join profile p on p."userId" = st."userId" order by st.at desc limit 200`; }
   catch { err = "Run migrations/kave9-growth2.sql in Neon to turn on stories."; }
