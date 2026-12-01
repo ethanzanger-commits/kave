@@ -5,7 +5,7 @@ import Nav from "../Nav";
 export const metadata = { title: "Circles · Kave" };
 export default async function Circles() {
   const s = await auth(); if (!s?.user?.id) redirect("/");
-  const list = await client`select c.slug, c.name, c.blurb, (select count(*) from circle_member m join profile p on p."userId" = m."userId" where m."circleSlug" = c.slug and p."ageOk")::int as n from circle c order by c.at`;
+  const list = await client`select c.slug, c.name, c.blurb, (select count(*) from circle_member m where m."circleSlug" = c.slug and m."userId" in (select id from complete_member))::int as n from circle c order by c.at`;
   return (
     <main>
       <Nav />

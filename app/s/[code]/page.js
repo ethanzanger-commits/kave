@@ -2,16 +2,18 @@ import { notFound } from "next/navigation";
 import { who } from "@/lib/who";
 export async function generateMetadata({ params }) {
   const r = await who((await params).code);
-  return { title: `${r?.first || "A friend"} invited you to kave`, description: "Let's grab coffee. kave introduces you to people worth meeting in Israeli tech." };
+  return { title: `${r?.first || "A friend"} invited you to Kave`, description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time." };
 }
-export default async function Share({ params }) {
+export default async function Share({ params, searchParams }) {
   const { code } = await params; const r = await who(code); if (!r) notFound();
+  const sp = (await searchParams) || {};
+  const qs = new URLSearchParams({ ref: code, ...(sp.src ? { src: String(sp.src) } : {}), ...(sp.m ? { m: String(sp.m) } : {}) }).toString();
   return (
     <main>
       <p className="logo">kave<span>.</span></p>
-      <h1>Let's grab coffee on kave</h1>
-      <p className="lead">{r.first}{r.headline ? `, ${r.headline},` : ""} is on kave, a private beta that introduces you to people worth meeting in Israeli tech, one coffee at a time.</p>
-      <a className="cta" href={"/join?ref=" + code}>Join {r.first} on kave</a>
+      <h1>Let's grab coffee on Kave</h1>
+      <p className="lead">{r.first}{r.headline ? `, ${r.headline},` : ""} is on Kave, a community that introduces professionals across Israel to people worth meeting, one coffee at a time.</p>
+      <a className="cta" href={"/join?" + qs}>Join {r.first} on Kave</a>
       <p><a href="/how-to">How it works</a></p>
     </main>
   );

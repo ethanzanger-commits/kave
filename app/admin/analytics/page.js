@@ -4,11 +4,13 @@ import { client } from "@/db";
 import { redirect } from "next/navigation";
 import { retention } from "@/lib/growth";
 import { posthogOn } from "@/lib/posthog";
+import { memberCount, accountCount } from "@/lib/members";
+import { sharingReport } from "@/lib/growthLoop";
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 export default async function Analytics() {
   const s = await auth();
   if (!s || !process.env.ADMIN_EMAIL || s.user.email !== process.env.ADMIN_EMAIL) redirect("/");
-  let f, weeks = [], active = [], ev = [], ttm = null, ret = null, err = "";
+  let f, weeks = [], active = [], ev = [], ttm = null, ret = null, err = "", rep = null, repErr = "";
   try {
     [[f], weeks, active, ev, [ttm], ret] = await Promise.all([
       client`select
@@ -26,6 +28,8 @@ export default async function Analytics() {
       retention(client).catch(() => null),
     ]);
   } catch { err = "Analytics tables are missing. Run the analytics SQL in Neon, then reload."; }
+  if (f) { f = { ...f, signed_up: await accountCount(client).catch(() => f.signed_up), profiled: await memberCount(client).catch(() => f.profiled) }; }
+  try { rep = await sharingReport(client); } catch { repErr = "Run migrations/kave9-growth2.sql in Neon to turn on share, referral and story reporting."; }
   const n = (k) => Number(f?.[k] || 0);
   const steps = f ? [["Signed up", n("signed_up")], ["Profile done", n("profiled")], ["Asked for a coffee", n("asked")], ["Matched", n("matched")], ["Coffee booked", n("booked")], ["Coffee happened", n("met")]] : [];
   const max = Math.max(1, ...weeks.map((w) => Number(w.c)), ...active.map((w) => Number(w.c)));
@@ -40,7 +44,25 @@ export default async function Analytics() {
             <div key={label}><p style={{ margin: ".6rem 0 0" }}><b>{label}</b>: {v} <small>({pct(v, steps[0][1])}% of sign-ups{i > 0 ? `, ${pct(v, steps[i - 1][1])}% of previous step` : ""})</small></p>
               <div className="bar"><div style={{ width: pct(v, steps[0][1]) + "%" }} /></div></div>))}
         </div>
-        <p className="hint">Registrations are everyone who has signed in. Activated members have a complete profile and have asked for, or received, a coffee request.</p>
+        <p className="hint">Sign-ups are real accounts (no demo, test or duplicate emails). Profile done means a member: photo, city, headline and 18+. Same definition as every member count in the app.</p>
+        <div className="card"><h2>Sharing and referrals</h2>
+          {repErr && <p className="why">{repErr}</p>}
+          {rep && <>
+            <p><b>Initiated shares:</b> {rep.tot.initiated} <small>(someone tapped a share action)</small></p>
+            <p><b>LinkedIn posts confirmed published:</b> {rep.rows.find((r) => r.channel === "linkedin")?.published || 0} <small>(member confirmed it went live; {rep.rows.find((r) => r.channel === "linkedin")?.with_link || 0} with a link). LinkedIn gives us no way to verify posts, so this is self-reported.</small></p>
+            <p><b>Referral visits:</b> {rep.tot.visits} · <b>Sign-ups:</b> {rep.tot.signups} · <b>Completed profiles:</b> {rep.tot.completed} · <b>Share to sign-up:</b> {pct(rep.tot.signups, rep.tot.initiated)}%</p>
+            <div style={{ overflowX: "auto" }}><table><thead><tr><th>Channel</th><th>Shares</th><th>Posted</th><th>Visits</th><th>Sign-ups</th><th>Members</th><th>Share to sign-up</th><th>First coffee</th><th>Coffee had</th></tr></thead>
+              <tbody>{rep.rows.map((r) => <tr key={r.channel}><td>{r.channel}</td><td>{r.initiated}</td><td>{r.published}</td><td>{r.visits}</td><td>{r.signups}</td><td>{r.completed}</td><td>{r.initiated ? pct(r.signups, r.initiated) + "%" : "-"}</td><td>{r.first_coffee}</td><td>{r.completed_coffee}</td></tr>)}</tbody></table></div>
+            <small>Channel is the referral link a member shared. Sign-ups with no channel (older links, or the link was pasted elsewhere) show as unknown. First coffee means a confirmed booking; coffee had means both agreed it happened.</small>
+            <h2 style={{ marginTop: "1rem" }}>Shares by moment</h2>
+            {rep.byMoment.length === 0 ? <p>No shares yet.</p> : rep.byMoment.map((m) => <p key={m.moment} style={{ margin: ".2rem 0" }}><b>{m.moment}</b>: {m.initiated} started, {m.published} confirmed posted</p>)}
+            <h2 style={{ marginTop: "1rem" }}>Coffees by acquisition source</h2>
+            <div style={{ overflowX: "auto" }}><table><thead><tr><th>Source</th><th>Members</th><th>First coffee</th><th>Coffee had</th></tr></thead>
+              <tbody>{rep.bySource.map((r) => <tr key={r.source}><td>{r.source}</td><td>{r.members}</td><td>{r.first_coffee}</td><td>{r.completed_coffee}</td></tr>)}</tbody></table></div>
+            <h2 style={{ marginTop: "1rem" }}>Stories and spotlights</h2>
+            <p>{rep.stories.total} submitted · {rep.stories.pending} waiting for review · {rep.stories.approved} approved · {rep.stories.published} published on LinkedIn · {rep.stories.spotlights} spotlights. <a href="/admin/stories">Review stories</a></p>
+          </>}
+        </div>
         <div className="card"><h2>Retention</h2>
           {ret ? <><p>7-day: {ret.eligible7 ? `${pct(ret.retained7, ret.eligible7)}% (${ret.retained7} of ${ret.eligible7} members with a complete profile for 7+ days)` : "not enough data yet"}</p>
             <p>30-day: {ret.eligible30 ? `${pct(ret.retained30, ret.eligible30)}% (${ret.retained30} of ${ret.eligible30} members with a complete profile for 30+ days)` : "not enough data yet"}</p>

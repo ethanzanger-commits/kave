@@ -9,7 +9,7 @@ export function Photo({ u, name, size }) {
     ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" {...(size ? { width: size, height: size } : {})} />
     : <div className="avatar" aria-hidden="true">{(name || "?")[0]}</div>;
 }
-export default function MemberCard({ r, reason, win = {}, children, cta = "I'd like to meet" }) {
+export default function MemberCard({ r, reason, win = {}, children, cta = "Ask for a coffee" }) {
   const name = short(r.u.name, r.u.email);
   const place = cityOf(r.p);
   const free = r.p.freeUntil && r.p.freeUntil > new Date();

@@ -12,7 +12,7 @@
   --t-xs:.8rem; --t-sm:.9rem; --t-base:1rem; --t-md:1.125rem; --t-lg:1.35rem; --t-xl:1.75rem; --t-2xl:2.25rem;
   --r:8px; --r-pill:999px;
   --nav-h:3.5rem; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
-  --font-ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --font-display:"Young Serif",Georgia,serif;
+  --font-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-display:"Young Serif",Georgia,serif;
   --pop:0 8px 24px rgba(16,27,51,.12);
 }
 
@@ -329,3 +329,29 @@ nav.minimal{justify-content:space-between}
 .msg input[name=text]{flex:1;min-width:0;margin:0}
 .msg .err{flex-basis:100%;color:#b42318;font-size:var(--t-sm);margin:0}
 button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:0}
+
+/* ---------- Kave 2.2: coffee stages, share moments, impact, member profile ---------- */
+.stages{display:flex;gap:var(--s1);list-style:none;margin:var(--s3) 0 var(--s2);padding:0;font-size:var(--t-xs);color:var(--muted)}
+.stages li{flex:1;border-top:3px solid var(--line);padding-top:var(--s1);line-height:1.25}
+.stages li.done{border-color:var(--ink);color:var(--ink)}
+.stages li.now{border-color:var(--orange);color:var(--ink);font-weight:600}
+.reason-lead{font-family:var(--font-display);font-size:var(--t-lg);line-height:1.3;margin:var(--s3) 0;max-width:34rem}
+.nudge{background:var(--tint);border-radius:var(--r);padding:var(--s3) var(--s4);margin:var(--s3) 0;font-size:var(--t-sm)}
+.sharebox{margin-top:var(--s3)}
+.sharecard{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);margin-bottom:var(--s3)}
+.shareopt{margin-top:var(--s3)}
+.shareopt>summary{cursor:pointer}
+.sharebox .actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sharebox textarea{min-height:9rem}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin:var(--s3) 0}
+.stats3 div{border-top:3px solid var(--ink);padding-top:var(--s2)}
+.stats3 b{display:block;font-family:var(--font-display);font-weight:400;font-size:var(--t-xl);line-height:1.1}
+.stats3 span{font-size:var(--t-sm);color:var(--muted)}
+.ach{list-style:none;margin:var(--s3) 0;padding:0}
+.ach li{display:flex;gap:var(--s3);align-items:center;margin:var(--s3) 0;opacity:.5}
+.ach li.on{opacity:1}
+.todo{margin:var(--s2) 0;padding-left:1.2rem;color:var(--muted)}
+.said{display:grid;gap:var(--s4);margin:var(--s4) 0}
+.said section{border-left:3px solid var(--orange);padding-left:var(--s4)}
+.said h2{font-size:var(--t-md);margin:0 0 var(--s1)}
+.said p{margin:0;font-size:var(--t-md);max-width:36rem}
