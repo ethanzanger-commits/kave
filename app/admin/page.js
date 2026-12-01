@@ -10,7 +10,16 @@ import { client } from "@/db";
 import { memberCount, accountCount } from "@/lib/members";
 const n = async (q) => Number((await q)[0].c);
 export default async function Admin() {
-  const s = await auth(); if (!s || !isAdmin(s.user.email)) redirect("/");
+  const s = await auth(); if (!s?.user?.id) redirect("/login");
+  if (!isAdmin(s.user.email)) {
+    // Say why instead of bouncing silently. Shows only the visitor's own (masked) email and whether ADMIN_EMAIL is set.
+    const em = s.user.email || "", [l, d] = em.split("@"), mask = em ? `${l.slice(0, 2)}***@${d}` : "no email on this session";
+    const admins = String(process.env.ADMIN_EMAIL || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const sameName = !!em && admins.some((a) => a.split("@")[0] === l.toLowerCase());
+    return <main><h1>Not an admin</h1><p>You're signed in as <b>{mask}</b>.</p>
+      <p>{admins.length === 0 ? "ADMIN_EMAIL is not set for this deployment. Add it in Vercel (Production) and redeploy." : sameName ? "ADMIN_EMAIL has an address with the same name but a different email provider. Sign in with that email, or add this one to ADMIN_EMAIL." : "This email isn't in ADMIN_EMAIL. Sign in with the admin email, or add this one (comma separated) and redeploy."}</p>
+      <p className="meta"><a href="/profile">Back to Kave</a></p></main>;
+  }
   const real = await memberCount(client), accounts = await accountCount(client);
   const demo = await n(db.select({ c: sql`count(*)` }).from(profiles).where(eq(profiles.isDemo, true)));
   const ms = await n(db.select({ c: sql`count(*)` }).from(matches));
