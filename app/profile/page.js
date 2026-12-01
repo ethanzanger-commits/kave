@@ -1,6 +1,7 @@
 import Nav from "../Nav";
 import ShareMoment from "../ShareMoment";
 import Impact from "../Impact";
+import Icon from "../Icon";
 import { auth, signOut } from "@/auth";
 import { db, client } from "@/db";
 import { communityStats } from "@/lib/community";
@@ -37,7 +38,7 @@ export default async function Profile() {
   const ms = await db.select().from(matches).where(or(eq(matches.a, id), eq(matches.b, id)));
   const step = miss.length ? ["Finish the basics", `Still needed: ${miss.join(", ")}. Then you can start meeting people.`, ""]
     : sw === 0 ? ["Meet your first people", "Go to Discover and ask for a coffee with someone who looks interesting.", "/discover"]
-    : ms.length === 0 ? ["Waiting for a reply", "A coffee needs a yes from both of you. Invite someone you'd like to see here.", "/invite"]
+    : ms.length === 0 ? ["Waiting for a reply", "A coffee needs a yes from both of you.", "/invite"]
     : !ms.some((m) => m.when && m.status !== "proposed") ? ["Book your coffee", "Open My Coffees, pick a café and a time.", "/matches"]
     : ["Bring someone along", "Invite someone you think would enjoy it.", "/invite"];
   const linked = (await db.select().from(accounts).where(and(eq(accounts.userId, id), eq(accounts.provider, "linkedin")))).length > 0;
@@ -50,12 +51,12 @@ export default async function Profile() {
           {linked && <span className="badge" style={{ marginLeft: 0 }}>Connected with LinkedIn</span>}</div>
       </div>
       {p?.linkedinUrl && <a href={p.linkedinUrl} target="_blank" rel="noopener noreferrer">View LinkedIn profile</a>}
-      {miss.length > 0 && <div className="card"><h2>Four quick things and you're in</h2><p>Name, photo, city and headline. Then you can start meeting people. Everything else can wait.</p></div>}
+      {miss.length > 0 && <div className="card"><h2>Four quick things</h2><p>Name, photo, city, headline. The rest can wait.</p></div>}
       {(win[id] || []).length > 0 && <div className="card"><h2>Monthly winner</h2><p><Flair cats={win[id]} /></p><p style={{ margin: 0 }}>You won last month, so you have special flair and priority in search all month.</p></div>}
       {!/\S+\s+\S+/.test(u?.name || "") && <p className="why">Add your first and last name below so people see who you are.</p>}
       {process.env.VAPID_PUBLIC_KEY && <PushButton vapid={process.env.VAPID_PUBLIC_KEY} />}
       <Milestone stats={stats} />
-      {!miss.length && more.length > 0 && <div className="card"><small>Your profile is {pct}% there</small><h2>Make your introductions better</h2><p>People say yes more often when they can see what you do, what you can offer and what you want to learn. Add what you like below, in your own words.</p><ul className="todo">{more.map((x) => <li key={x.k}>{x.label}</li>)}</ul><a className="chip" href="#more">Add them</a></div>}
+      {!miss.length && more.length > 0 && <div className="card"><small>{pct}% complete</small><h2>Better introductions</h2><ul className="todo">{more.map((x) => <li key={x.k}>{x.label}</li>)}</ul><a className="chip" href="#more"><Icon n="user" /> Add</a></div>}
       <div className="card"><small>Your next step</small><h2>{step[0]}</h2><p>{step[1]}</p>{step[2] && <a className="chip" href={step[2]}>Let's go</a>}</div>
       {!miss.length && <Impact id={id} code={p?.refCode} />}
       <div id="more" />

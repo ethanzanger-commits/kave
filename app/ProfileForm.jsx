@@ -57,7 +57,7 @@ export default function ProfileForm({ initial, image }) {
   const Check = ({ checked, onChange, children }) => <label className="check"><input type="checkbox" checked={checked} onChange={onChange} /><span>{children}</span></label>;
   return (
     <form onSubmit={save}>
-      {!editing && <p className="stepnote"><b>Four things, about a minute.</b> Then you can see who we'd introduce you to. Everything else can wait.</p>}
+      {!editing && <p className="stepnote"><b>Four things, one minute.</b> The rest can wait.</p>}
       {<>
         <p className="hint"><span className="req">*</span> Required</p>
         {L("Your name (first and last)", "name", "e.g. Dana Cohen", true)}
@@ -78,13 +78,13 @@ export default function ProfileForm({ initial, image }) {
         <Check checked={!!d.ageOk} onChange={(e) => setD({ ...d, ageOk: e.target.checked })}>I'm 18 or older and agree to the <a href="/terms">Terms</a> <span className="req" aria-hidden="true">*</span></Check>
         <div className="sticky bleed">
           {msg && <p role="status" style={{ margin: "0 0 .5rem" }}><b>{msg}</b></p>}
-          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Still needed: {need.join(", ")}</p>}
-          <button className="primary" disabled={need.length > 0}>See who we'd introduce you to</button>
+          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Needed: {need.join(", ")}</p>}
+          <button className="primary" disabled={need.length > 0}>Continue</button>
         </div></>}
       {editing && <>
         {editing && <p className="hint"><span className="req">*</span> Required</p>}
         <div className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
-          <h2>About you</h2><p className="hint">Optional, but it is what makes an introduction feel personal.</p>
+          <h2>About you</h2><p className="hint">Optional.</p>
           <label>About me<textarea maxLength={600} value={d.about || ""} onChange={set("about")} placeholder="A few friendly, professional lines about you" /></label>
           <button type="button" className="sm" style={{ marginTop: ".5rem" }} onClick={() => { setD({ ...d, about: draft(d) }); setMsg("We drafted a bio from your details. Edit it so it sounds like you."); }}>Suggest a bio</button>
           <label>Skills</label>
@@ -128,7 +128,7 @@ export default function ProfileForm({ initial, image }) {
         </section>
         <div className="sticky bleed">
           {msg && <p role="status" style={{ margin: "0 0 .5rem" }}><b>{msg}</b></p>}
-          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Still needed: {need.join(", ")}</p>}
+          {need.length > 0 && <p className="hint" style={{ margin: "0 0 .5rem" }}>Needed: {need.join(", ")}</p>}
           <button className="primary" disabled={need.length > 0}>Save profile</button>
         </div>
       </>}

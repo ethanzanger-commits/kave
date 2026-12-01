@@ -355,3 +355,11 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 .said section{border-left:3px solid var(--orange);padding-left:var(--s4)}
 .said h2{font-size:var(--t-md);margin:0 0 var(--s1)}
 .said p{margin:0;font-size:var(--t-md);max-width:36rem}
+
+/* icons, brevity */
+.ico{flex:none;vertical-align:-.2em}
+.iconrow button{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;min-width:44px;justify-content:center}
+.stats3 .ico{display:block;margin-bottom:var(--s1);color:var(--muted)}
+.shareopt>summary{display:flex;align-items:center;gap:var(--s2)}
+.sec-h{display:flex;align-items:center;gap:var(--s2)}
+.next .ico{margin-right:var(--s1)}

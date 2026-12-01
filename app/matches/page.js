@@ -14,11 +14,12 @@ import { starters } from "@/lib/match";
 import { cafePins } from "@/lib/cafes";
 import { fmt, gcal } from "@/lib/fmt";
 import ShareMoment from "../ShareMoment";
+import Icon from "../Icon";
 import { submitStory, withdrawStory } from "../actions";
 export const metadata = { title: "My Coffees · Kave" };
-const Sec = ({ id, title, n, note, empty, children }) => (
+const Sec = ({ id, title, icon, n, note, empty, children }) => (
   <section aria-label={title} id={id}>
-    <div className="section-h"><h2>{title}{n > 0 ? ` (${n})` : ""}</h2>{note && <small>{note}</small>}</div>
+    <div className="section-h"><h2 className="sec-h"><Icon n={icon} size={20} />{title}{n > 0 ? ` (${n})` : ""}</h2></div>
     {n === 0 ? <div className="empty">{empty}</div> : children}
   </section>
 );
@@ -97,12 +98,12 @@ export default async function Matches() {
           {m.met === true && <>
             {th.filter((x) => x.fromId !== me).map((x) => <div key={x.fromId}><p className="why">{x.text}</p>{x.isPublic && !x.hidden && <form action={hideThanks}><input type="hidden" name="id" value={m.id} /><button className="sm">Hide from my profile</button></form>}</div>)}
             {(() => { const st = stories.find((x) => x.matchId === m.id); return st
-              ? <div className="meta">Your story is {st.status === "pending" ? "with the Kave team for review" : st.status === "rejected" ? "not being used" : st.spotlight ? "approved and chosen for a spotlight" : "approved"}. <form action={withdrawStory} style={{ display: "inline" }}><input type="hidden" name="id" value={st.id} /><button className="linkbtn">Withdraw it</button></form></div>
-              : <details className="shareopt"><summary><b>Share the story of this coffee</b> <small>optional</small></summary>
+              ? <div className="meta">Story: {st.status === "pending" ? "in review" : st.status === "rejected" ? "not used" : st.spotlight ? "spotlight" : "approved"}. <form action={withdrawStory} style={{ display: "inline" }}><input type="hidden" name="id" value={st.id} /><button className="linkbtn">Withdraw</button></form></div>
+              : <details className="shareopt"><summary><Icon n="story" /> <b>Share the story</b></summary>
                   <form action={submitStory}><input type="hidden" name="id" value={m.id} />
-                    <label>What made it a good conversation?<textarea name="body" rows={4} minLength={20} maxLength={600} required placeholder="A line or two is plenty. Please don't name the other person unless they're happy for you to." /></label>
-                    <label className="check"><input type="checkbox" name="consentStory" required /><span>Kave may share this story on its LinkedIn page, after reviewing it. Nothing is shown without approval.</span></label>
-                    <label className="check"><input type="checkbox" name="consentDetails" /><span>Include my first name, headline and photo. If unticked, the story stays anonymous.</span></label>
+                    <label>What made it good?<textarea name="body" rows={3} minLength={20} maxLength={600} required placeholder="A line or two. Skip their name unless they agree." /></label>
+                    <label className="check"><input type="checkbox" name="consentStory" required /><span>Kave may share this after reviewing it.</span></label>
+                    <label className="check"><input type="checkbox" name="consentDetails" /><span>Include my name, headline and photo. Otherwise anonymous.</span></label>
                     <button className="primary">Send my story</button></form></details>; })()}
             {mine?.refCode && <ShareMoment code={mine.refCode} moment="coffee" />}
             {!th.some((x) => x.fromId === me) && <form action={sendThanks}><input type="hidden" name="id" value={m.id} /><input id={"thanks-" + m.id} name="text" maxLength={140} placeholder="Say thanks in one line" required /><label className="check"><input type="checkbox" name="public" />Show on their profile</label><button className="primary">Send thanks</button></form>}
@@ -130,36 +131,36 @@ export default async function Matches() {
       <Nav />
       <h1 className="title">My Coffees</h1>
       <div className="summary" role="group" aria-label="Jump to section">
-        <a href="#action" className={pendingCount > 0 ? "hot" : ""}><b>{pendingCount}</b> needs attention</a>
-        <a href="#upcoming"><b>{upcoming.length}</b> upcoming</a>
-        <a href="#waiting"><b>{waitingCount}</b> waiting for reply</a>
-        <a href="#past"><b>{pastDone.length}</b> past coffees</a>
+        <a href="#action" className={pendingCount > 0 ? "hot" : ""} aria-label={`${pendingCount} need attention`}><Icon n="bell" /> <b>{pendingCount}</b></a>
+        <a href="#upcoming" aria-label={`${upcoming.length} upcoming`}><Icon n="calendar" /> <b>{upcoming.length}</b></a>
+        <a href="#waiting" aria-label={`${waitingCount} waiting for reply`}><Icon n="hourglass" /> <b>{waitingCount}</b></a>
+        <a href="#past" aria-label={`${pastDone.length} past coffees`}><Icon n="history" /> <b>{pastDone.length}</b></a>
       </div>
-      <p className="meta">{ms.filter((x) => x.met === true).length} had so far · <a href="/invite">{invited} {invited === 1 ? "friend" : "friends"} invited</a></p>
+      <p className="meta"><Icon n="coffee" /> {ms.filter((x) => x.met === true).length} · <a href="/invite"><Icon n="users" /> {invited}</a></p>
       <datalist id="cafes">{near.map((c) => <option key={c} value={c} />)}</datalist>
 
-      <Sec id="action" title="Needs Attention" n={pendingCount} note="Waiting on you" empty={<><b>Nothing needs you right now.</b> Head to <a href="/discover">Discover</a> to ask someone new for a coffee.</>}>
-        {incoming.map((x) => <Req key={x.from} x={x.from} who={x.from}><p className="next act">{names[x.from] || "Someone"} asked for a coffee with you. Next: say yes, then pick a café and time together.</p>
+      <Sec id="action" icon="bell" title="Needs Attention" n={pendingCount} empty={<>Nothing needs you. <a href="/discover">Find someone</a></>}>
+        {incoming.map((x) => <Req key={x.from} x={x.from} who={x.from}><p className="next act"><Icon n="coffee" /> {names[x.from] || "Someone"} asked for a coffee. Say yes, then pick a time.</p>
           <div className="actions"><form action={swipe.bind(null, x.from, true)}><button className="primary">Accept</button></form><form action={swipe.bind(null, x.from, false)}><button>Not now</button></form></div></Req>)}
         {ints.map((i) => { const other = i.a === me ? i.b : i.a; return (
           <div className="card state-action" key={i.id}><p className="next act">{names[i.byId]} thinks you'd get on with {names[other]}.{i.note ? ` "${i.note}"` : ""}</p>
             <div className="actions"><form action={answerIntro}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="yes" value="1" /><button className="primary">Yes, intro us</button></form>
               <form action={answerIntro}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="yes" value="0" /><button>Pass</button></form></div></div>); })}
-        {theyProposed.map((m) => <Match key={m.id} m={m} state="action" next="They suggested a time. Next: accept it, or suggest another." />)}
-        {toArrange.map((m) => <Match key={m.id} m={m} state="action" next="You both said yes. Next: suggest a café and a time." />)}
-        {needsCheckin.map((m) => <Match key={m.id} m={m} state="action" next="The time has passed. Did your coffee happen?" />)}
+        {theyProposed.map((m) => <Match key={m.id} m={m} state="action" next="They suggested a time. Accept or suggest another." />)}
+        {toArrange.map((m) => <Match key={m.id} m={m} state="action" next="Matched. Suggest a café and time." />)}
+        {needsCheckin.map((m) => <Match key={m.id} m={m} state="action" next="Did your coffee happen?" />)}
       </Sec>
 
-      <Sec id="upcoming" title="Upcoming" n={upcoming.length} empty={<><b>No coffees booked yet.</b> Once you both agree a time, it shows up here with directions and a calendar link.</>}>
-        {upcomingSorted.map((m, i) => <Match key={m.id} m={m} state="upcoming" share={i === 0} next={i === 0 ? "Booked. Next: show up. We'll remind you the day before." : "Booked."} />)}
+      <Sec id="upcoming" icon="calendar" title="Upcoming" n={upcoming.length} empty={<>No coffees booked yet.</>}>
+        {upcomingSorted.map((m, i) => <Match key={m.id} m={m} state="upcoming" share={i === 0} next={i === 0 ? "Booked. We'll remind you the day before." : "Booked."} />)}
       </Sec>
 
-      <Sec id="waiting" title="Waiting for Reply" n={waitingCount} note="Nothing to do but wait" empty={<><b>You're not waiting on anyone.</b> Coffees you ask for and times you suggest appear here.</>}>
-        {outgoing.map((x) => <Req key={x.to} x={x.to} who={x.to} state="waiting"><Steps at={1} /><p className="next">Next: they reply. We'll email you as soon as they do.</p></Req>)}
-        {iProposed.map((m) => <Match key={m.id} m={m} state="waiting" next="Next: they accept your time, or suggest another." />)}
+      <Sec id="waiting" icon="hourglass" title="Waiting for Reply" n={waitingCount} empty={<>Not waiting on anyone.</>}>
+        {outgoing.map((x) => <Req key={x.to} x={x.to} who={x.to} state="waiting"><Steps at={1} /><p className="next">Waiting for their reply.</p></Req>)}
+        {iProposed.map((m) => <Match key={m.id} m={m} state="waiting" next="Waiting for them to confirm." />)}
       </Sec>
 
-      <Sec id="past" title="Past Coffees" n={pastDone.length} empty={<><b>No past coffees yet.</b> After you meet, you can say thanks, share the story and introduce two people you've met.</>}>
+      <Sec id="past" icon="history" title="Past Coffees" n={pastDone.length} empty={<>No past coffees yet.</>}>
         {metPeople.length > 1 && <details className="card"><summary><b>Introduce two people you've met</b></summary>
           <form action={makeIntro}>
             <label>Person one<select name="a">{metPeople.map((id) => <option key={id} value={id}>{names[id]}</option>)}</select></label>

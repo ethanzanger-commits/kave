@@ -1,6 +1,7 @@
 import Nav from "../Nav";
 import { overlap } from "@/lib/avail";
 import { missing, depth } from "@/lib/complete";
+import Icon from "../Icon";
 import { memberIds } from "@/lib/members";
 import { auth } from "@/auth";
 import { db, client } from "@/db";
@@ -41,7 +42,7 @@ export default async function Discover({ searchParams }) {
         <Nav />
         <h1 className="title">Discover</h1>
         <div className="tabs"><a href="/discover">Today</a><a href="/discover?view=dismissed" aria-current="page">Passed on</a></div>
-        <p className="lead">Changed your mind? Anyone here can still be asked for a coffee.</p>
+        <p className="lead">Changed your mind? Ask anyone for a coffee.</p>
         {list.length === 0 ? <div className="empty"><b>Nobody here.</b> When you tap "Show me someone else", that person lands here instead of disappearing.</div> : (
           <ul className="pgrid">{list.map((r) => <MemberCard key={r.p.userId} r={r} />)}</ul>)}
       </main>
@@ -60,7 +61,7 @@ export default async function Discover({ searchParams }) {
   const dismissedCount = [...dismissedIds].filter((id) => !blocked.has(id) && all.some((r) => r.p.userId === id)).length;
   const common = pick ? overlap(mine, pick.p) : [];
   const why = pick ? reasons(mine, pick.p) : [];
-  const lead = pick ? (why[0]?.t || (pick.p.canHelp ? `${name(pick).split(" ")[0]} can help with ${pick.p.canHelp}.` : common.length ? `You're both free ${common[0]}.` : "Someone outside your usual circle, which is where good conversations start.")) : "";
+  const lead = pick ? (why[0]?.t || (pick.p.canHelp ? `${name(pick).split(" ")[0]} can help with ${pick.p.canHelp}.` : common.length ? `You're both free ${common[0]}.` : "Someone outside your usual circle.")) : "";
   const pickFree = pick && pick.p.freeUntil && pick.p.freeUntil > new Date();
   return (
     <main className="wide">
@@ -68,10 +69,10 @@ export default async function Discover({ searchParams }) {
       <h1 className="title">Discover</h1>
       <div className="tabs"><a href="/discover" aria-current="page">Today</a><a href="/discover?view=dismissed">Passed on{dismissedCount > 0 ? ` (${dismissedCount})` : ""}</a></div>
       <div className="free-row">
-        <p className="meta">{ok.size} members across Israel, {near} in {cityOf(mine) || "your city"}. <a href="/around">Browse everyone</a></p>
+        <p className="meta"><Icon n="users" /> {ok.size} members · {near} in {cityOf(mine) || "your city"} · <a href="/around">Browse all</a></p>
         <form action={toggleFree}><button className={free ? "primary" : ""}>{free ? "You're free this week (tap to undo)" : "I'm free for coffee this week"}</button></form>
       </div>
-      {depth(mine).length >= 3 && <p className="nudge">Introductions get better with a little more about you. <a href="/profile#more">Add a few lines</a></p>}
+      {depth(mine).length >= 3 && <p className="nudge"><Icon n="user" /> Better introductions with a bit more about you. <a href="/profile#more">Add</a></p>}
       {!pick ? (
         <div className="empty" style={{ marginTop: "1.2rem" }}><b>You're all caught up.</b> New people join every week. In the meantime you can <a href="/discover?view=dismissed">revisit people you passed on</a>, <a href="/around">browse everyone</a>, or <a href="/invite">invite someone you'd like to see here</a>.</div>
       ) : (
@@ -94,11 +95,11 @@ export default async function Discover({ searchParams }) {
             {(pick.p.skills || []).length > 0 && <p className="chips">{pick.p.skills.slice(0, 6).map((x) => <span className="chip" key={x}>{x}</span>)}</p>}
             <div className="sticky bleed inline-desktop feature-actions">
               <div className="actions">
-                <form action={swipe.bind(null, pick.p.userId, true)}><button className="accent">Ask for a coffee</button></form>
+                <form action={swipe.bind(null, pick.p.userId, true)}><button className="accent"><Icon n="coffee" /> Ask for a coffee</button></form>
                 <form action={swipe.bind(null, pick.p.userId, false)}><button>Show me someone else</button></form>
               </div>
             </div>
-            <p className="hint">If they say yes, you'll choose a public café and a time together. They are never told if you pass.</p>
+            <p className="hint">They're never told if you pass.</p>
             <p className="meta"><a href={"/member/" + pick.p.userId}>See full profile</a></p>
           </div>
         </article>)}

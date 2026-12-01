@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { logShare, confirmPosted } from "./actions";
+import Icon from "./Icon";
 // One sharing component for every moment: after profile, after booking, after a coffee, at milestones and on the invite page.
 // Sharing is always optional. LinkedIn can't tell us a post went live, so we record "started" on tap and "published" only when the member says so.
 const COPY = {
@@ -11,7 +12,7 @@ const COPY = {
   invite: (l) => `I'm meeting people over coffee through Kave, a community for professionals in Israel. It shows you why two people should meet, then you pick a café and go.\n\nHere's my link if you'd like to try it: ${l}`,
 };
 const WA = (l) => `Hey, I'm on Kave, a community that gets professionals across Israel out for coffee. I thought you'd like it: ${l}`;
-const HEAD = { profile: "Tell people you're on Kave", booked: "Share your coffee", coffee: "Tell the story of this coffee", milestone: "Mark the milestone", invite: "Invite someone to Kave" };
+const HEAD = { profile: "Share you're on Kave", booked: "Share your coffee", coffee: "Share this coffee", milestone: "Share the milestone", invite: "Invite someone" };
 export default function ShareMoment({ code, moment = "invite", n = 0, open = false, title }) {
   const [origin] = useState(() => (typeof location === "undefined" ? "" : location.origin));
   const link = (ch) => `${origin}/s/${code}?src=${ch}&m=${moment}`;
@@ -28,29 +29,28 @@ export default function ShareMoment({ code, moment = "invite", n = 0, open = fal
     const t = fill("linkedin"); await copyText(t);
     window.open("https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(t), "_blank", "noopener");
   }
-  async function posted() { const ok = await confirmPosted(sid, url); if (ok) { setDone(true); setSid(null); setUrl(""); } else say("That doesn't look like a LinkedIn post link. Leave it empty or paste the post's address."); }
+  async function posted() { const ok = await confirmPosted(sid, url); if (ok) { setDone(true); setSid(null); setUrl(""); } else say("That isn't a LinkedIn post link."); }
   async function whatsapp() { await logShare("whatsapp", moment); window.open("https://wa.me/?text=" + encodeURIComponent(WA(link("whatsapp"))), "_blank", "noopener"); }
-  async function copyLink() { await logShare("copy", moment); say((await copyText(link("copy"))) ? "Link copied." : "Couldn't copy. Press and hold the link instead."); }
+  async function copyLink() { await logShare("copy", moment); say((await copyText(link("copy"))) ? "Link copied." : "Couldn't copy."); }
   async function native() { await logShare("native", moment); try { await navigator.share({ text: fill("native") }); } catch {} }
   const card = `/api/share-card?code=${code}&m=${moment}${n ? "&n=" + n : ""}`;
   const body = (
     <div className="sharebox">
       {moment !== "invite" && <img className="sharecard" src={card} alt="Your Kave share card" width="1200" height="630" loading="lazy" />}
-      <label>Your post. Edit it so it sounds like you.<textarea rows={6} maxLength={900} value={post} onChange={(e) => setPost(e.target.value)} /></label>
-      <p className="hint">Your personal link goes in where {"{link}"} sits. Sharing is always your choice.</p>
-      <div className="actions">
-        <button type="button" className="primary" onClick={linkedin}>Post on LinkedIn</button>
-        <button type="button" onClick={whatsapp}>WhatsApp</button>
-        <button type="button" onClick={copyLink}>Copy link</button>
-        {typeof navigator !== "undefined" && navigator.share && <button type="button" onClick={native}>Share…</button>}
+      <label>Your post<textarea rows={5} maxLength={900} value={post} onChange={(e) => setPost(e.target.value)} /></label>
+      <div className="actions iconrow">
+        <button type="button" className="primary" onClick={linkedin}><Icon n="linkedin" /> Post</button>
+        <button type="button" onClick={whatsapp} aria-label="Share on WhatsApp" title="WhatsApp"><Icon n="whatsapp" /></button>
+        <button type="button" onClick={copyLink} aria-label="Copy your link" title="Copy link"><Icon n="link" /></button>
+        {typeof navigator !== "undefined" && navigator.share && <button type="button" onClick={native} aria-label="Share" title="Share"><Icon n="share" /></button>}
       </div>
-      {sid && !done && <div className="why"><b>Did your post go live?</b> The text is copied; if LinkedIn opened empty, paste it in.
-        <label>Link to your post (optional)<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.linkedin.com/posts/..." inputMode="url" /></label>
-        <div className="actions"><button type="button" className="primary" onClick={posted}>Yes, I posted it</button><button type="button" onClick={() => setSid(null)}>Not this time</button></div></div>}
-      {done && <p className="why"><b>Thank you.</b> Posting helps more people find Kave.</p>}
+      {sid && !done && <div className="why"><b>Did it go live?</b>
+        <label>Post link (optional)<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="linkedin.com/posts/..." inputMode="url" /></label>
+        <div className="actions"><button type="button" className="primary" onClick={posted}><Icon n="check" /> Yes</button><button type="button" onClick={() => setSid(null)}>Not now</button></div></div>}
+      {done && <p className="why"><Icon n="check" /> Thanks.</p>}
       {msg && <p role="status"><b>{msg}</b></p>}
     </div>
   );
   return open ? <div className="card"><h2>{title || HEAD[moment]}</h2>{body}</div>
-    : <details className="card shareopt"><summary><b>{title || HEAD[moment]}</b> <small>optional</small></summary>{body}</details>;
+    : <details className="card shareopt"><summary><Icon n="share" /> <b>{title || HEAD[moment]}</b></summary>{body}</details>;
 }

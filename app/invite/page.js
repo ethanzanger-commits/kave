@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { short } from "@/lib/leaders";
 import { memberIds } from "@/lib/members";
 import Impact from "../Impact";
+import Icon from "../Icon";
 export const metadata = { title: "Invite and impact · Kave" };
 export default async function Invite() {
   const s = await auth(); if (!s?.user?.id) redirect("/");
@@ -17,11 +18,9 @@ export default async function Invite() {
   return (
     <main>
       <Nav />
-      <p className="kicker">Invite</p>
-      <h1 className="display">Your network is better over coffee.</h1>
-      <p className="lead">Know someone who should be on Kave? Bring them along. Achievements come from friends who join and coffees that happen, not from clicks.</p>
+      <h1 className="display">Invite and impact</h1>
       <Impact id={s.user.id} code={me.refCode} full />
-      {joined.length > 0 && <p className="meta">Joined through you: {joined.map((j) => short(j.name, j.email)).join(", ")}</p>}
+      {joined.length > 0 && <p className="meta"><Icon n="users" /> {joined.map((j) => short(j.name, j.email)).join(", ")}</p>}
     </main>
   );
 }
