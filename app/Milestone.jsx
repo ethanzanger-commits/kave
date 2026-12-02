@@ -1,10 +1,9 @@
 export default function Milestone({ stats }) {
-  const pct = Math.min(100, Math.round((stats.count / stats.target) * 100));
+  // Evergreen: a plain count of members. No target, no countdown, no scarcity.
   return (
     <div className="card">
       <b>{stats.count} {stats.count === 1 ? "professional has" : "professionals have"} joined Kave.</b>
-      <p style={{ margin: ".2rem 0" }}>Help us reach {stats.target}. {stats.remaining} to go.</p>
-      <div className="bar"><div style={{ width: pct + "%" }} /></div>
+      <p style={{ margin: ".2rem 0" }}>Every coffee starts with one hello. <a href="/discover">Meet someone new</a></p>
     </div>
   );
 }

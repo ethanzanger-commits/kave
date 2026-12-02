@@ -60,4 +60,5 @@ const un = await impactFor(q, "a1");
 ok(un.earned.length === 0 && un.coffees === 0, "no friends and no coffees earns nothing");
 await pg.query(`delete from "user" where id = 'a2'`);
 ok(!(await memberIds(q)).has("a2"), "a deleted account drops out of every count");
+ok((await q`select count(*)::int as n from real_account`)[0].n === await accountCount(q), "real_account view agrees with accountCount, so admin reports match the app");
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

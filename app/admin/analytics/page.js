@@ -15,20 +15,20 @@ export default async function Analytics() {
   try {
     [[f], weeks, active, ev, [ttm], ret] = await Promise.all([
       client`select
-        (select count(*) from "user" where id not like 'demo-%') as signed_up,
-        (select count(*) from profile where "ageOk" and not coalesce("isDemo", false)) as profiled,
-        (select count(distinct "fromId") from swipe where yes and "fromId" not like 'demo-%') as asked,
-        (select count(*) from (select a u from match union select b from match) x where u not like 'demo-%') as matched,
-        (select count(*) from (select a u from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed' union select b from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed') x where u not like 'demo-%') as booked,
-        (select count(*) from (select a u from match where met union select b from match where met) x where u not like 'demo-%') as met,
-        (select count(*) from profile where "invitedBy" is not null) as referred`,
-      client`select to_char(date_trunc('week', "createdAt"), 'DD Mon') as wk, count(*) as c from "user" where id not like 'demo-%' and "createdAt" > now() - interval '8 weeks' group by date_trunc('week', "createdAt") order by date_trunc('week', "createdAt")`,
+        (select count(*) from real_account) as signed_up,
+        (select count(*) from complete_member) as profiled,
+        (select count(distinct "fromId") from swipe where yes and "fromId" in (select id from real_account)) as asked,
+        (select count(*) from (select a u from match union select b from match) x where u in (select id from real_account)) as matched,
+        (select count(*) from (select a u from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed' union select b from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed') x where u in (select id from real_account)) as booked,
+        (select count(*) from (select a u from match where met union select b from match where met) x where u in (select id from real_account)) as met,
+        (select count(*) from complete_member where "invitedBy" is not null) as referred`,
+      client`select to_char(date_trunc('week', "createdAt"), 'DD Mon') as wk, count(*) as c from real_account where "createdAt" > now() - interval '8 weeks' group by date_trunc('week', "createdAt") order by date_trunc('week', "createdAt")`,
       client`select to_char(date_trunc('week', at), 'DD Mon') as wk, count(distinct "userId") as c from event where at > now() - interval '8 weeks' and name <> 'ref_visit' group by date_trunc('week', at) order by date_trunc('week', at)`,
       client`select name, count(*) as c, count(distinct "userId") as u from event where at > now() - interval '30 days' group by name order by c desc`,
-      client`select round(avg(extract(epoch from (m.at - u."createdAt")) / 86400)::numeric, 1) as days from (select u2, min(at) as at from (select a as u2, at from match union all select b, at from match) y group by u2) m join "user" u on u.id = m.u2 where u.id not like 'demo-%'`,
+      client`select round(avg(extract(epoch from (m.at - u."createdAt")) / 86400)::numeric, 1) as days from (select u2, min(at) as at from (select a as u2, at from match union all select b, at from match) y group by u2) m join real_account u on u.id = m.u2`,
       retention(client).catch(() => null),
     ]);
-  } catch { err = "Analytics tables are missing. Run the analytics SQL in Neon, then reload."; }
+  } catch { err = "Analytics views are missing. Run migrations/kave9-growth2.sql in Neon, then reload."; }
   if (f) { f = { ...f, signed_up: await accountCount(client).catch(() => f.signed_up), profiled: await memberCount(client).catch(() => f.profiled) }; }
   try { rep = await sharingReport(client); } catch { repErr = "Run migrations/kave9-growth2.sql in Neon to turn on share, referral and story reporting."; }
   const n = (k) => Number(f?.[k] || 0);

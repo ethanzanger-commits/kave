@@ -34,3 +34,10 @@ where p."ageOk" and not coalesce(p."isDemo", false) and u.id not like 'demo-%' a
   and coalesce(p.headline, '') <> '' and coalesce(p.city, '') <> ''
   and (u.email is null or u.email !~* '(^test|^demo|\+test|@example\.|@test\.|\.test$)')
   and not exists (select 1 from "user" d where u.email is not null and lower(d.email) = lower(u.email) and d.id <> u.id and (d."createdAt" < u."createdAt" or (d."createdAt" = u."createdAt" and d.id < u.id)));
+
+-- 6. Registered accounts (mirrors accountCount in lib/members.js): real people who signed in, incl. unfinished profiles. Used by admin reports.
+create or replace view real_account as
+select u.* from "user" u
+where u.id not like 'demo-%'
+  and (u.email is null or u.email !~* '(^test|^demo|\+test|@example\.|@test\.|\.test$)')
+  and not exists (select 1 from "user" d where u.email is not null and lower(d.email) = lower(u.email) and d.id <> u.id and (d."createdAt" < u."createdAt" or (d."createdAt" = u."createdAt" and d.id < u.id)));
