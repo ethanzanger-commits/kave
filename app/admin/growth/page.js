@@ -18,24 +18,24 @@ export default async function Growth() {
   try {
     [[m], top, cfg] = await Promise.all([
       client`select
-        (select count(*) from "user" where id not like 'demo-%')::int as registrations,
+        (select count(*) from real_account)::int as registrations,
         (select count(*) from event where name in ('invite_shared','card_shared'))::int as shares,
         (select count(*) from event where name = 'ref_visit')::int as visits,
-        (select count(*) from profile where "invitedBy" is not null)::int as ref_regs,
-        (select count(*) from swipe where yes and "fromId" not like 'demo-%')::int as requests,
-        (select count(*) from match where a not like 'demo-%' and b not like 'demo-%')::int as accepted,
-        (select count(*) from (select "fromId" as id from swipe where at > now() - interval '7 days' union select "fromId" from message where at > now() - interval '7 days' union select a from match where at > now() - interval '7 days' union select b from match where at > now() - interval '7 days') x where id not like 'demo-%')::int as wau,
+        (select count(*) from complete_member where "invitedBy" is not null)::int as ref_regs,
+        (select count(*) from swipe where yes and "fromId" in (select id from real_account))::int as requests,
+        (select count(*) from match where a in (select id from real_account) and b in (select id from real_account))::int as accepted,
+        (select count(*) from (select "fromId" as id from swipe where at > now() - interval '7 days' union select "fromId" from message where at > now() - interval '7 days' union select a from match where at > now() - interval '7 days' union select b from match where at > now() - interval '7 days') x where id in (select id from real_account))::int as wau,
         (select count(*) from reminder where status = 'sent')::int as r_sent,
         (select count(*) from reminder where status = 'failed')::int as r_failed,
         (select count(*) from reminder where "clickedAt" is not null)::int as r_clicks,
         (select count(distinct r."userId") from reminder r join profile p on p."userId" = r."userId" where r.status = 'sent' and p."ageOk" and p."updatedAt" > r."sentAt")::int as r_done`,
-      client`select u.name, count(*)::int as c from profile p join "user" u on u.id = p."invitedBy" where p."invitedBy" is not null group by u.id, u.name order by c desc limit 10`,
+      client`select u.name, count(*)::int as c from complete_member p join "user" u on u.id = p."invitedBy" where p."invitedBy" is not null group by u.id, u.name order by c desc limit 10`,
       reminderCfg(client),
     ]);
-  } catch { err = "Run migrations/kave2.sql in Neon first, then reload."; }
+  } catch { err = "Run migrations/kave2.sql and migrations/kave9-growth2.sql in Neon, then reload."; }
   let inc = [], gaps = {}, total = 0, withPhoto = 0;
   try {
-    const rows = await client`select u.id, u.name, u.email, u.image, p.headline, p.about, p.city, p.skills, p."ageOk", extract(epoch from (now() - u."createdAt")) / 86400 as days, (select count(*) from reminder r where r."userId" = u.id and r.status = 'sent')::int as rem from "user" u left join profile p on p."userId" = u.id where u.id not like 'demo-%' order by u."createdAt" desc limit 500`;
+    const rows = await client`select u.id, u.name, u.email, u.image, p.headline, p.about, p.city, p.skills, p."ageOk", extract(epoch from (now() - u."createdAt")) / 86400 as days, (select count(*) from reminder r where r."userId" = u.id and r.status = 'sent')::int as rem from real_account u left join profile p on p."userId" = u.id order by u."createdAt" desc limit 500`;
     total = rows.length; withPhoto = rows.filter((r) => r.image).length;
     inc = rows.map((r) => ({ ...r, miss: missing(r, r.image) })).filter((r) => r.miss.length);
     inc.forEach((r) => r.miss.forEach((x) => { gaps[x] = (gaps[x] || 0) + 1; }));

@@ -16,6 +16,33 @@ create table match (id text primary key default gen_random_uuid()::text, a text,
 create table message (id text primary key default gen_random_uuid()::text, "matchId" text, "fromId" text, text text, at timestamp default now());
 create table event ("userId" text, name text not null, at timestamp default now());
 create table thanks ("matchId" text, "fromId" text, text text, at timestamp default now());`);
+await pg.exec(`create table share (
+  id text primary key default gen_random_uuid()::text,
+  "userId" text,
+  channel text,
+  moment text not null,
+  status text default 'initiated',
+  "postUrl" text,
+  at timestamp default now(),
+  "publishedAt" timestamp
+);
+create table referral_visit (
+  id text primary key default gen_random_uuid()::text,
+  referrer text not null,
+  channel text,
+  moment text,
+  at timestamp default now()
+);
+create table story (
+  id text primary key default gen_random_uuid()::text,
+  "userId" text,
+  name text not null,
+  body text not null,
+  consent boolean not null default false,
+  status text not null default 'pending',
+  source text not null default 'member',
+  at timestamp default now()
+);`);
 await pg.exec(sql("kave2.sql").split("-- Give")[0]); await pg.exec(sql("kave7-community.sql")); await pg.exec(sql("kave8-growth.sql"));
 await pg.exec(sql("kave9-growth2.sql")); await pg.exec(sql("kave9-growth2.sql")); // idempotent
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
@@ -45,6 +72,8 @@ await U("f1", { by: "a3" }); await U("f2", { by: "a3" }); await U("f3", { by: "a
 await pg.query(`update "user" set "referredBy" = 'a3', "referralChannel" = 'linkedin' where id in ('f1','f2','f3')`);
 await pg.query(`insert into match (a,b,"whenText",status,met) values ('a3','f1','2026-11-20T09:00','confirmed',true),('a3','f2','2026-11-21T09:00','confirmed',null)`);
 await pg.query(`insert into share ("userId", channel, moment, status, "postUrl") values ('a3','linkedin','profile','published','https://www.linkedin.com/posts/x'),('a3','linkedin','booked','initiated',null),('a3','whatsapp','profile','initiated',null)`);
+await pg.query(`insert into share ("userId", channel, moment) values ('a3','copy','invite')`);
+ok((await q`select status from share where channel = 'copy'`)[0].status === "initiated", "new shares default to initiated");
 await pg.query(`insert into referral_visit (referrer, channel, moment) values ('a3','linkedin','profile'),('a3','linkedin','booked'),('a3','whatsapp','profile'),('a3',null,null)`);
 await pg.query(`insert into story ("userId","matchId",body,"consentStory","consentDetails",status,spotlight) values ('a3','m1','good one',true,true,'approved',true)`);
 const r = await sharingReport(q), li = r.rows.find((x) => x.channel === "linkedin");
@@ -60,4 +89,5 @@ const un = await impactFor(q, "a1");
 ok(un.earned.length === 0 && un.coffees === 0, "no friends and no coffees earns nothing");
 await pg.query(`delete from "user" where id = 'a2'`);
 ok(!(await memberIds(q)).has("a2"), "a deleted account drops out of every count");
+ok((await q`select count(*)::int as n from real_account`)[0].n === await accountCount(q), "real_account view agrees with accountCount, so admin reports match the app");
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
