@@ -14,7 +14,7 @@ export default async function Weekly() {
     <main>
       <AdminNav />
       <h1>Weekly growth</h1>
-      <p className="lead">Weeks start Monday, Israel time. Every number is counted from real records: accounts, profiles, requests, matches. Link taps are clicks and are shown separately.</p>
+      <p className="lead">Weeks start Monday, Israel time. Every number is counted from real records: accounts, profiles, requests, matches. Link visits are recorded requests, not unique visitors.</p>
       {err && <p className="why">{err}</p>}
       {act && <p><b>{act.members}</b> completed members. <b>{act.wau}</b> active in the last 7 days, <b>{act.mau}</b> in the last 30 (a request, match or message counts as active).</p>}
       {wk.length > 0 && <>
@@ -26,10 +26,10 @@ export default async function Weekly() {
           <p><small>Of everyone who signed up that week, how many have got that far so far. Recent weeks keep rising.</small></p></div>
       </>}
       {ch.length > 0 && <div className="card"><h2>Which channels bring activated members</h2>
-        <Table head={["Source", "Clicks", "Signed up", "Completed", "Activated", "Confirmed"]} rows={ch.map((c) => [c.source, click[c.source] ?? "-", c.registered, `${c.completed} (${pct(c.completed, c.registered)})`, `${c.activated} (${pct(c.activated, c.registered)})`, c.confirmed])} />
+        <Table head={["Source", "Recorded visits", "Registrations", "Completed profiles", "Activated", "Confirmed"]} rows={ch.map((c) => [c.source, click[c.source] ?? "-", c.registered, `${c.completed} (${pct(c.completed, c.registered)})`, `${c.activated} (${pct(c.activated, c.registered)})`, c.confirmed])} />
         <p><small>"unknown" means signed up before tracking started. To track a channel, share <b>/go/linkedin</b>, <b>/go/whatsapp</b> or <b>/go/anything</b> after your site address instead of the plain link.</small></p></div>}
       {refs.length > 0 && <div className="card"><h2>Top referrers</h2>
-        <Table head={["Member", "Clicks", "Signed up", "Completed", "Activated"]} rows={refs.map((r) => [r.name || r.email, r.clicks, r.registered, r.completed, r.activated])} /></div>}
+        <Table head={["Member", "Referral visits", "Registrations", "Completed profiles", "Activated"]} rows={refs.map((r) => [r.name || r.email, r.clicks, r.registered, r.completed, r.activated])} /></div>}
     </main>
   );
 }

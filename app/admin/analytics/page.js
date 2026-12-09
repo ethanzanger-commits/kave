@@ -21,7 +21,7 @@ export default async function Analytics() {
         (select count(*) from (select a u from match union select b from match) x where u in (select id from real_account)) as matched,
         (select count(*) from (select a u from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed' union select b from match where "whenText" is not null and coalesce(status, 'confirmed') = 'confirmed') x where u in (select id from real_account)) as booked,
         (select count(*) from (select a u from match where met union select b from match where met) x where u in (select id from real_account)) as met,
-        (select count(*) from complete_member where "invitedBy" is not null) as referred`,
+        (select count(*) from complete_member c join real_account r on r.id = c."referredBy") as referred`,
       client`select to_char(date_trunc('week', "createdAt"), 'DD Mon') as wk, count(*) as c from real_account where "createdAt" > now() - interval '8 weeks' group by date_trunc('week', "createdAt") order by date_trunc('week', "createdAt")`,
       client`select to_char(date_trunc('week', at), 'DD Mon') as wk, count(distinct "userId") as c from event where at > now() - interval '8 weeks' and name <> 'ref_visit' group by date_trunc('week', at) order by date_trunc('week', at)`,
       client`select name, count(*) as c, count(distinct "userId") as u from event where at > now() - interval '30 days' group by name order by c desc`,
@@ -49,14 +49,15 @@ export default async function Analytics() {
         <div className="card"><h2>Sharing and referrals</h2>
           {repErr && <p className="why">{repErr}</p>}
           {rep && <>
-            <p><b>Initiated shares:</b> {rep.tot.initiated} <small>(someone tapped a share action)</small></p>
-            <p><b>LinkedIn posts confirmed published:</b> {rep.rows.find((r) => r.channel === "linkedin")?.published || 0} <small>(member confirmed it went live; {rep.rows.find((r) => r.channel === "linkedin")?.with_link || 0} with a link). LinkedIn gives us no way to verify posts, so this is self-reported.</small></p>
-            <p><b>Referral visits:</b> {rep.tot.visits} · <b>Sign-ups:</b> {rep.tot.signups} · <b>Completed profiles:</b> {rep.tot.completed} · <b>Share to sign-up:</b> {pct(rep.tot.signups, rep.tot.initiated)}%</p>
-            <div style={{ overflowX: "auto" }}><table><thead><tr><th>Channel</th><th>Shares</th><th>Posted</th><th>Visits</th><th>Sign-ups</th><th>Members</th><th>Share to sign-up</th><th>First coffee</th><th>Coffee had</th></tr></thead>
-              <tbody>{rep.rows.map((r) => <tr key={r.channel}><td>{r.channel}</td><td>{r.initiated}</td><td>{r.published}</td><td>{r.visits}</td><td>{r.signups}</td><td>{r.completed}</td><td>{r.initiated ? pct(r.signups, r.initiated) + "%" : "-"}</td><td>{r.first_coffee}</td><td>{r.completed_coffee}</td></tr>)}</tbody></table></div>
-            <small>Channel is the referral link a member shared. Sign-ups with no channel (older links, or the link was pasted elsewhere) show as unknown. First coffee means a confirmed booking; coffee had means both agreed it happened.</small>
+            <p><b>Share attempts:</b> {rep.tot.attempts} <small>(share action tapped; delivery is not verified)</small></p>
+            <p><b>LinkedIn posts:</b> {rep.tot.linkedin_posts_reported} <small>self-reported by members; {rep.rows.find((r) => r.channel === "linkedin")?.linkedin_posts_with_link || 0} include a post link. LinkedIn publication is not independently verified.</small></p>
+            <p><b>Referral visits:</b> {rep.tot.visits} <small>(recorded requests, not unique visitors)</small></p>
+            <p><b>Referred registrations:</b> {rep.tot.registrations} · <b>Completed profiles:</b> {rep.tot.completed_profiles}</p>
+            <div style={{ overflowX: "auto" }}><table><thead><tr><th>Channel</th><th>Share attempts</th><th>LinkedIn posts (self-reported)</th><th>Referral visits</th><th>Registrations</th><th>Completed profiles</th><th>First coffee</th><th>Coffee had</th></tr></thead>
+              <tbody>{rep.rows.map((r) => <tr key={r.channel}><td>{r.channel}</td><td>{r.attempts}</td><td>{r.linkedin_posts_reported}</td><td>{r.visits}</td><td>{r.registrations}</td><td>{r.completed_profiles}</td><td>{r.first_coffee}</td><td>{r.completed_coffee}</td></tr>)}</tbody></table></div>
+            <small>Registration and completion totals are separate. Channel comes from referral-link attribution; missing channel appears as unknown. First coffee means a confirmed booking; coffee had means both agreed it happened.</small>
             <h2 style={{ marginTop: "1rem" }}>Shares by moment</h2>
-            {rep.byMoment.length === 0 ? <p>No shares yet.</p> : rep.byMoment.map((m) => <p key={m.moment} style={{ margin: ".2rem 0" }}><b>{m.moment}</b>: {m.initiated} started, {m.published} confirmed posted</p>)}
+            {rep.byMoment.length === 0 ? <p>No shares yet.</p> : rep.byMoment.map((m) => <p key={m.moment} style={{ margin: ".2rem 0" }}><b>{m.moment}</b>: {m.attempts} share attempts, {m.linkedin_posts_reported} self-reported LinkedIn posts</p>)}
             <h2 style={{ marginTop: "1rem" }}>Coffees by acquisition source</h2>
             <div style={{ overflowX: "auto" }}><table><thead><tr><th>Source</th><th>Members</th><th>First coffee</th><th>Coffee had</th></tr></thead>
               <tbody>{rep.bySource.map((r) => <tr key={r.source}><td>{r.source}</td><td>{r.members}</td><td>{r.first_coffee}</td><td>{r.completed_coffee}</td></tr>)}</tbody></table></div>

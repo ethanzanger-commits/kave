@@ -13,6 +13,7 @@ import { winnerMap } from "@/lib/leaders";
 import { profiles, accounts, users, swipes, matches } from "@/schema";
 import { missing, depth, strength } from "@/lib/complete";
 import { trackOnce } from "@/lib/track";
+import { captureReferralAttribution, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import ProfileForm from "../ProfileForm";
@@ -22,12 +23,55 @@ export default async function Profile() {
   const id = s.user.id;
   const [p] = await db.select().from(profiles).where(eq(profiles.userId, id));
   const [u] = await db.select().from(users).where(eq(users.id, id));
-  if (u && !u.source) {
+  if (u) {
     const ck = await cookies(), rf = ck.get("ref")?.value, cr = ck.get("circle")?.value, sc = ck.get("src")?.value;
-    let by = null;
-    if (rf) { const [o] = await client`select "userId" from profile where "refCode" = ${rf}`; if (o && o.userId !== id) by = o.userId; }
-    await client`update "user" set source = ${rf ? "referral" : cr ? "circle:" + cr : sc || "direct"}, "referredBy" = ${by} where id = ${id} and source is null`;
-    const rch = ck.get("rch")?.value; if (by && rch) { try { await client`update "user" set "referralChannel" = ${rch} where id = ${id} and "referralChannel" is null`; } catch {} }
+    const lookupById = async (referrerId) => {
+      const [o] = await client`select u.id from "user" u join profile p on p."userId" = u.id and p."ageOk" = true where u.id = ${referrerId} and u.id <> ${id}`;
+      return o?.id;
+    };
+    const { user: capturedUser } = await captureReferralAttribution({
+      userId: id,
+      source: u.source,
+      userReferrerId: u.referredBy,
+      profileReferrerId: p?.invitedBy,
+      storedChannel: u.referralChannel,
+      code: rf,
+      channel: ck.get("rch")?.value,
+      fallbackSource: cr && /^[a-z0-9-]{1,40}$/.test(cr) ? "circle:" + cr : sc || "direct",
+      lookupById,
+      lookupByCode: async (code) => {
+        const [o] = await client`select "userId" from profile where "refCode" = ${code} and "ageOk" = true`;
+        return o?.userId;
+      },
+      claim: async (attribution) => {
+        const [o] = await client`update "user" set source = ${attribution.source}, "referredBy" = ${attribution.referredBy}, "referralChannel" = ${attribution.referralChannel} where id = ${id} and source is null returning source, "referredBy", "referralChannel"`;
+        return o || null;
+      },
+      read: async () => {
+        const [o] = await client`select source, "referredBy", "referralChannel" from "user" where id = ${id}`;
+        return o || u;
+      },
+    });
+    const { referredBy } = await reconcileReferralAttribution({
+      userId: id,
+      user: capturedUser,
+      profileReferrerId: p?.invitedBy,
+      lookupById,
+      update: async (current, referrerId, channel) => {
+        const [o] = await client`update "user" set "referredBy" = ${referrerId}, "referralChannel" = ${channel}
+          where id = ${id} and "referredBy" is not distinct from ${current.referredBy}
+            and "referralChannel" is not distinct from ${current.referralChannel}
+          returning source, "referredBy", "referralChannel"`;
+        return o || null;
+      },
+      read: async () => {
+        const [o] = await client`select source, "referredBy", "referralChannel" from "user" where id = ${id}`;
+        return o || null;
+      },
+    });
+    if (p && p.invitedBy !== referredBy) {
+      await db.update(profiles).set({ invitedBy: referredBy }).where(eq(profiles.userId, id));
+    }
   }
   const miss = missing(p, u?.image);
   if (!p?.ageOk) await trackOnce(id, "profile_started");
