@@ -19,9 +19,10 @@ export default async function Growth() {
     [[m], top, cfg] = await Promise.all([
       client`select
         (select count(*) from real_account)::int as registrations,
-        (select count(*) from event where name in ('invite_shared','card_shared'))::int as shares,
-        (select count(*) from event where name = 'ref_visit')::int as visits,
-        (select count(*) from complete_member where "invitedBy" is not null)::int as ref_regs,
+        (select count(*) from share s join real_account a on a.id = s."userId")::int as share_attempts,
+        (select count(*) from referral_visit v join real_account r on r.id = v.referrer)::int as referral_visits,
+        (select count(*) from real_account u join real_account r on r.id = u."referredBy")::int as ref_signups,
+        (select count(*) from complete_member u join real_account r on r.id = u."referredBy")::int as ref_completed,
         (select count(*) from swipe where yes and "fromId" in (select id from real_account))::int as requests,
         (select count(*) from match where a in (select id from real_account) and b in (select id from real_account))::int as accepted,
         (select count(*) from (select "fromId" as id from swipe where at > now() - interval '7 days' union select "fromId" from message where at > now() - interval '7 days' union select a from match where at > now() - interval '7 days' union select b from match where at > now() - interval '7 days') x where id in (select id from real_account))::int as wau,
@@ -29,7 +30,7 @@ export default async function Growth() {
         (select count(*) from reminder where status = 'failed')::int as r_failed,
         (select count(*) from reminder where "clickedAt" is not null)::int as r_clicks,
         (select count(distinct r."userId") from reminder r join profile p on p."userId" = r."userId" where r.status = 'sent' and p."ageOk" and p."updatedAt" > r."sentAt")::int as r_done`,
-      client`select u.name, count(*)::int as c from complete_member p join "user" u on u.id = p."invitedBy" where p."invitedBy" is not null group by u.id, u.name order by c desc limit 10`,
+      client`select r.name, count(*)::int as c from complete_member p join real_account r on r.id = p."referredBy" where p."referredBy" is not null group by r.id, r.name order by c desc limit 10`,
       reminderCfg(client),
     ]);
   } catch { err = "Run migrations/kave2.sql and migrations/kave9-growth2.sql in Neon, then reload."; }
@@ -53,10 +54,10 @@ export default async function Growth() {
           <Row k="Not yet members" v={Math.max(0, regs - stats.count)} />
           <Row k="Next milestone" v={`${stats.count} of ${stats.target}`} /></div>
         <div className="card"><h2>Referrals</h2>
-          <Row k="Invite share taps (clicks, not sign-ups)" v={m.shares} />
-          <Row k="Referral link visits (clicks)" v={m.visits} />
-          <Row k="Completed referral profiles" v={m.ref_regs} />
-          <Row k="Visit to completed profile" v={pct(m.ref_regs, m.visits) + "%"} />
+          <Row k="Share action taps (attempts, not confirmed delivery)" v={m.share_attempts} />
+          <Row k="Referral visits (requests, not unique visitors)" v={m.referral_visits} />
+          <Row k="Referred registrations" v={m.ref_signups} />
+          <Row k="Completed referred profiles" v={m.ref_completed} />
           <h2 style={{ marginTop: "1rem" }}>Top referrers</h2>
           {top.length === 0 ? <p>No referrals yet.</p> : top.map((t) => <Row key={t.name} k={t.name || "Someone"} v={t.c} />)}</div>
         <div className="card"><h2>Coffee</h2>

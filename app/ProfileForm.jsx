@@ -4,10 +4,21 @@ import { useRouter } from "next/navigation";
 import { saveProfile, savePhoto } from "./actions";
 import { AVAIL } from "@/lib/avail";
 import { CITIES } from "@/lib/cities";
+const MAX_SOURCE_BYTES = 20_000_000;
+const MAX_SOURCE_PIXELS = 25_000_000;
+const MAX_PHOTO_BYTES = 700_000;
+const MIN_RECOMMENDED_SIZE = 600;
+const base64Bytes = (dataUrl) => {
+  const encoded = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  return Math.floor(encoded.length * 3 / 4) - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
+};
 const draft = (d) => [d.headline && `${d.headline}${d.company ? " at " + d.company : ""}.`, d.skills.length > 0 && `Into ${d.skills.slice(0, 3).join(", ")}.`,
   `Always up for a good coffee${d.city ? " in " + d.city : ""} and a better conversation.`].filter(Boolean).join(" ");
 export default function ProfileForm({ initial, image }) {
   const [photo, setPhoto] = useState(image || "");
+  const [pendingPhoto, setPendingPhoto] = useState(null);
+  const [photoQuality, setPhotoQuality] = useState(null);
+  const [savingPhoto, setSavingPhoto] = useState(false);
   const router = useRouter();
   const [d, setD] = useState({ about: "", lookingFor: "", canHelp: "", workingOn: "", weekly: true, city: "", headline: "", company: "", industry: "", neighborhood: "", linkedinUrl: "", ageOk: false, ...initial,
     skills: initial.skills || [], availability: initial.availability || [], experience: initial.experience || [], education: initial.education || [] });
@@ -28,18 +39,57 @@ export default function ProfileForm({ initial, image }) {
   }
   async function onPhoto(e) {
     const f = e.target.files[0]; if (!f) return;
+    e.target.value = "";
     try {
-      const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
-      const m = Math.min(img.width, img.height);
-      let size = 480, url = "";
-      // The server accepts up to 80,000 characters: shrink quality, then size, until it fits.
-      for (const [sz, q] of [[480, 0.82], [480, 0.7], [400, 0.7], [320, 0.7], [256, 0.7], [192, 0.7]]) {
-        size = sz; const c = document.createElement("canvas"); c.width = c.height = sz;
-        c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, sz, sz);
-        url = c.toDataURL("image/jpeg", q); if (url.length <= 78000) break;
+      if (f.size > MAX_SOURCE_BYTES) throw new Error("That image file is too large. Choose one under 20 MB.");
+      setMsg("Reading your photo…");
+      const objectUrl = URL.createObjectURL(f);
+      const img = new Image();
+      img.src = objectUrl;
+      try { await img.decode(); } finally { URL.revokeObjectURL(objectUrl); }
+      const width = img.naturalWidth, height = img.naturalHeight;
+      if (width * height > MAX_SOURCE_PIXELS || Math.max(width, height) > 10000) {
+        throw new Error("That image has excessive dimensions. Choose a smaller image.");
       }
-      await savePhoto(url); setPhoto(url); setMsg("Photo saved.");
-    } catch { setMsg("Couldn't save that photo. Try a different image."); }
+      const m = Math.min(width, height);
+      const target = Math.min(1000, m);
+      const sizes = [target];
+      for (let size = target - 100; size >= 200; size -= 100) sizes.push(size);
+      let url = "", outputSize = target;
+      for (const size of sizes) {
+        const c = document.createElement("canvas"); c.width = c.height = size;
+        const ctx = c.getContext("2d");
+        if (!ctx) throw new Error("Photo preview is unavailable in this browser.");
+        ctx.drawImage(img, (width - m) / 2, (height - m) / 2, m, m, 0, 0, size, size);
+        for (const quality of [0.88, 0.8, 0.72, 0.64]) {
+          url = c.toDataURL("image/jpeg", quality);
+          if (!url.startsWith("data:image/jpeg;base64,")) throw new Error("This browser couldn't prepare the photo as a JPEG.");
+          if (base64Bytes(url) <= MAX_PHOTO_BYTES) break;
+        }
+        if (base64Bytes(url) <= MAX_PHOTO_BYTES) { outputSize = size; break; }
+      }
+      if (!url || base64Bytes(url) > MAX_PHOTO_BYTES) throw new Error("Couldn't prepare that photo within the upload limit. Try a smaller image.");
+      setPendingPhoto(url);
+      setPhotoQuality({ width, height, crop: outputSize });
+      setMsg("Review the photo preview, then save it or cancel.");
+    } catch (err) {
+      setMsg(err?.message || "Couldn't read that photo. Try a different image.");
+    }
+  }
+  async function commitPhoto() {
+    if (!pendingPhoto || savingPhoto) return;
+    setSavingPhoto(true);
+    setMsg("Saving photo…");
+    try {
+      await savePhoto(pendingPhoto);
+      setPhoto(pendingPhoto);
+      setPendingPhoto(null);
+      setMsg("Photo saved.");
+    } catch (err) {
+      setMsg(err?.message || "Couldn't save that photo. Try again.");
+    } finally {
+      setSavingPhoto(false);
+    }
   }
   function locate() {
     if (!navigator.geolocation) return setMsg("Location isn't available in this browser.");
@@ -50,7 +100,7 @@ export default function ProfileForm({ initial, image }) {
     }, () => setMsg("Location blocked. Pick your city from the list."), { timeout: 10000 });
   }
   async function save(e) { e.preventDefault(); if (need.length) return; setMsg("Saving…"); try { const r = await saveProfile(d); if (r?.first) router.push("/welcome"); else setMsg("Saved. Your profile is up to date."); } catch (err) { setMsg(/photo|city|headline|18|name/i.test(err?.message || "") ? err.message : "Couldn't save. Check the fields above and try again."); } }
-  const need = [!/\S+\s+\S+/.test(d.name || "") && "first and last name", !photo && "profile photo", !d.city && "city", !d.headline?.trim() && "headline", !d.ageOk && "18+ confirmation"].filter(Boolean);
+  const need = [!/\S+\s+\S+/.test(d.name || "") && "first and last name", !photo && !pendingPhoto && "profile photo", pendingPhoto && "save or cancel photo preview", !d.city && "city", !d.headline?.trim() && "headline", !d.ageOk && "18+ confirmation"].filter(Boolean);
   const L = (label, k, ph, required) => <label>{label}{required && <> <span className="req" aria-hidden="true">*</span></>}<input value={d[k] || ""} onChange={set(k)} placeholder={ph} required={!!required} /></label>;
   const pos = [d.headline, d.company].filter(Boolean).join(" at ");
   const Hint = ({ children }) => <p className="hint">{children}</p>;
@@ -62,10 +112,17 @@ export default function ProfileForm({ initial, image }) {
         <p className="hint"><span className="req">*</span> Required</p>
         {L("Your name (first and last)", "name", "e.g. Dana Cohen", true)}
         <div className="photo-pick">
-          <div className={"frame" + (photo ? " has" : "")}>{photo ? <img src={photo} alt="Your photo" width="96" height="96" /> : <span>No photo yet</span>}</div>
+          <div className={"frame" + (pendingPhoto || photo ? " has" : "")}>{pendingPhoto || photo ? <img src={pendingPhoto || photo} alt={pendingPhoto ? "Preview of your new profile photo" : "Your photo"} width="96" height="96" /> : <span>No photo yet</span>}</div>
           <div className="copy"><b>Profile photo <span className="req" aria-hidden="true">*</span></b><p>Members say yes far more often to someone they can see. A clear, front-facing photo works best.</p>
             <span className="file-btn">{photo ? "Change photo" : "Add a photo"}<input type="file" accept="image/*" onChange={onPhoto} aria-label="Upload profile photo" /></span></div>
         </div>
+        {pendingPhoto && <div className="photo-review">
+          <p role="status">Preview: {photoQuality?.crop}×{photoQuality?.crop} px from a {photoQuality?.width}×{photoQuality?.height} px source. {photoQuality?.crop < MIN_RECOMMENDED_SIZE ? "This photo may look soft at profile size, but you can still use it." : "This is the crop others will see."}</p>
+          <div className="actions">
+            <button type="button" className="primary sm" onClick={commitPhoto} disabled={savingPhoto}>{savingPhoto ? "Saving…" : "Save photo"}</button>
+            <button type="button" className="sm" onClick={() => { setPendingPhoto(null); setPhotoQuality(null); setMsg("Photo preview canceled."); }} disabled={savingPhoto}>Cancel</button>
+          </div>
+        </div>}
         <label>City <span className="req" aria-hidden="true">*</span><select value={d.city || ""} onChange={set("city")} required><option value="">Choose your city</option>{CITIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
         <button type="button" className="sm" style={{ marginTop: ".5rem" }} onClick={locate}>Use my location</button>
         {L("Headline", "headline", "What you do, in a line", true)}
@@ -120,7 +177,7 @@ export default function ProfileForm({ initial, image }) {
         </div>
         <section className="preview" aria-label="Profile preview">
           <h2>How others will see you</h2>
-          <div className="who">{photo ? <img src={photo} alt="" width="72" height="72" /> : <div className="avatar">{(d.name || "?")[0]}</div>}
+          <div className="who">{pendingPhoto || photo ? <img src={pendingPhoto || photo} alt="" width="72" height="72" /> : <div className="avatar">{(d.name || "?")[0]}</div>}
             <div><h3 style={{ margin: 0 }}>{d.name || "Your name"}</h3><p className="role" style={{ margin: 0 }}>{pos || "Your headline"}{d.city ? ", " + d.city : ""}</p></div></div>
           {d.about && <p>{d.about}</p>}
           {d.skills.length > 0 && <p className="chips">{d.skills.slice(0, 6).map((sk) => <span className="chip" key={sk}>{sk}</span>)}</p>}

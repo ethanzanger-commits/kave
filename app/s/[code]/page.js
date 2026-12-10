@@ -1,8 +1,17 @@
 import { notFound } from "next/navigation";
 import { who } from "@/lib/who";
 export async function generateMetadata({ params }) {
-  const r = await who((await params).code);
-  return { title: `${r?.first || "A friend"} invited you to Kave`, description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time." };
+  const { code } = await params;
+  const r = await who(code);
+  const title = `${r?.first || "A friend"} invited you to Kave`;
+  const description = "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.";
+  const image = `/s/${encodeURIComponent(code)}/opengraph-image`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website", images: [{ url: image, width: 1200, height: 630, alt: "Kave invitation" }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 export default async function Share({ params, searchParams }) {
   const { code } = await params; const r = await who(code); if (!r) notFound();

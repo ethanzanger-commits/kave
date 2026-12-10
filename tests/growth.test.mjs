@@ -11,8 +11,9 @@ create table swipe ("fromId" text, "toId" text, yes boolean, at timestamp defaul
 create table match (id text primary key default gen_random_uuid()::text, a text, b text, "whenText" text, place text, met boolean, status text, at timestamp default now());
 create table message (id text primary key default gen_random_uuid()::text, "matchId" text, "fromId" text, text text, at timestamp default now());
 create table event ("userId" text, name text not null, at timestamp default now());
+create table referral_visit (referrer text not null, channel text, moment text, at timestamp default now());
 create table thanks ("matchId" text, "fromId" text, text text, at timestamp default now());`);
-await pg.exec(sql("kave2.sql").split("-- Give")[0]); await pg.exec(sql("kave7-community.sql")); await pg.exec(sql("kave8-growth.sql")); await pg.exec(sql("kave8-growth.sql"));
+await pg.exec(sql("kave2.sql").split("-- Give")[0]); await pg.exec(sql("kave7-community.sql")); await pg.exec(sql("kave8-growth.sql")); await pg.exec(sql("kave8-growth.sql")); await pg.exec(sql("kave9-growth2.sql"));
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
 const U = async (id, o = {}) => { await pg.query(`insert into "user" (id,name,email,image,"createdAt",source,"referredBy") values ($1,$2,$3,$4, now() - ($5 || ' days')::interval, $6, $7)`, [id, o.name || id, id + "@x.com", o.img === false ? null : "d", String(o.age ?? 1), o.source ?? null, o.by ?? null]);
   if (o.complete !== false && o.img !== false) await pg.query(`insert into profile ("userId", headline, city, "ageOk", about, skills, "isDemo", "completedAt", "invitedBy") values ($1,'h','Haifa',true,'a','["s"]', $2, now() - ($3 || ' days')::interval, $4)`, [id, !!o.demo, String(o.age ?? 1), o.by ?? null]); };
@@ -20,11 +21,14 @@ const U = async (id, o = {}) => { await pg.query(`insert into "user" (id,name,em
 await U("ref1", { source: "direct", age: 30 });
 await U("l1", { source: "linkedin", age: 10 }); await U("l2", { source: "linkedin", age: 10 }); await U("l3", { source: "linkedin", age: 10, complete: false });
 await U("r1", { source: "referral", by: "ref1", age: 2 }); await U("r2", { source: "referral", by: "ref1", age: 2, complete: false }); await U("r3", { source: "referral", by: "ref1", age: 0 });
+await U("demo-ref", { source: "referral", by: "ref1", demo: true });
 await U("u1", { age: 40 }); await U("demo-1", { demo: true, source: "linkedin" }); await U("nophoto", { img: false, source: "linkedin", age: 3 });
 await pg.query(`insert into swipe values ('l1','r1',true, now() - interval '9 days'),('r1','l2',true, now() - interval '1 days'),('demo-1','l1',true, now())`);
-await pg.query(`insert into match (a,b,"whenText",status,at) values ('l1','r1','2026-11-20T09:00','confirmed', now() - interval '8 days'),('demo-1','l1',null,null, now())`);
+const futureCoffeeDate = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 16);
+await pg.query(`insert into match (a,b,"whenText",status,at) values ('l1','r1',$1,'confirmed', now() - interval '8 days'),('demo-1','l1',null,null, now())`, [futureCoffeeDate]);
 await pg.query(`insert into message ("fromId","matchId", at) values ('l2','x', now() - interval '20 days')`);
 await pg.query(`insert into event ("userId", name, at) values ('ref1','ref_visit',now()),('ref1','ref_visit',now()),('ref1','ref_visit',now()),(null,'visit:linkedin',now()),(null,'visit:linkedin',now()),('l2','profile_saved', now() - interval '20 days')`);
+await pg.query(`insert into referral_visit (referrer, channel, moment) values ('ref1','linkedin','profile'),('ref1','whatsapp','invite'),('ref1',null,null)`);
 const cm = (await q`select id from complete_member order by id`).map((r) => r.id);
 ok(cm.join() === "l1,l2,r1,r3,ref1,u1", `complete_member excludes demo, no-photo and incomplete accounts (${cm.join()})`);
 const ch = Object.fromEntries((await channels(q)).map((c) => [c.source, c]));

@@ -76,12 +76,15 @@ await pg.query(`insert into share ("userId", channel, moment) values ('a3','copy
 ok((await q`select status from share where channel = 'copy'`)[0].status === "initiated", "new shares default to initiated");
 await pg.query(`insert into referral_visit (referrer, channel, moment) values ('a3','linkedin','profile'),('a3','linkedin','booked'),('a3','whatsapp','profile'),('a3',null,null)`);
 await pg.query(`insert into story ("userId","matchId",body,"consentStory","consentDetails",status,spotlight) values ('a3','m1','good one',true,true,'approved',true)`);
+await U("test-referral", { email: "test@example.com" });
+await pg.query(`update "user" set "referredBy" = 'a3', "referralChannel" = 'linkedin' where id = 'test-referral'`);
 const r = await sharingReport(q), li = r.rows.find((x) => x.channel === "linkedin");
-ok(li.initiated === 2 && li.published === 1 && li.with_link === 1, "LinkedIn initiated (2) is kept apart from published (1): " + JSON.stringify(li));
-ok(li.visits === 2 && li.signups === 3 && li.completed === 2, "visits, sign-ups and completed profiles by channel (the no-photo friend is a sign-up, not a member)");
+ok(li.attempts === 2 && li.linkedin_posts_reported === 1 && li.linkedin_posts_with_link === 1, "LinkedIn share attempts are separate from self-reported posts: " + JSON.stringify(li));
+ok(li.visits === 2 && li.registrations === 3 && li.completed_profiles === 2, "visits, registrations and completed profiles by channel (the no-photo friend is registered, not a member)");
 ok(li.first_coffee === 2 && li.completed_coffee === 1, "first and completed coffees by referral channel");
 ok(r.rows.find((x) => x.channel === "unknown")?.visits === 1, "visits with no channel show as unknown");
 ok(r.stories.total === 1 && r.stories.spotlights === 1 && r.stories.approved === 1, "story and spotlight counts");
+await pg.query(`delete from profile where "userId" = 'test-referral'`); await pg.query(`delete from "user" where id = 'test-referral'`);
 const im = await impactFor(q, "a3");
 ok(im.coffees === 1 && im.friends === 2 && im.joined === 3, `impact counts completed coffees (1) and friends who became members (2 of 3 joined): ${im.coffees}/${im.friends}/${im.joined}`);
 ok(im.earned.length === 1 && im.earned[0].slug === "connector" && im.next.slug === "community-builder", "Connector needs friends and a coffee; next goal is Community Builder");

@@ -1,8 +1,8 @@
-import { pgTable, text, timestamp, integer, primaryKey, jsonb, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, primaryKey, jsonb, boolean, uniqueIndex } from "drizzle-orm/pg-core";
 export const users = pgTable("user", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   name: text("name"), email: text("email").unique(),
-  emailVerified: timestamp("emailVerified", { mode: "date" }), image: text("image"), source: text("source"), referredBy: text("referredBy"), createdAt: timestamp("createdAt").defaultNow(),
+  emailVerified: timestamp("emailVerified", { mode: "date" }), image: text("image"), source: text("source"), referredBy: text("referredBy"), referralChannel: text("referralChannel"), createdAt: timestamp("createdAt").defaultNow(),
 });
 // No access/refresh/id token columns on purpose: kave never keeps LinkedIn tokens.
 export const accounts = pgTable("account", {
@@ -15,13 +15,23 @@ export const verificationTokens = pgTable("verificationToken", {
   identifier: text("identifier").notNull(), token: text("token").notNull(),
   expires: timestamp("expires", { mode: "date" }).notNull(),
 }, (v) => [primaryKey({ columns: [v.identifier, v.token] })]);
+export const emailOtps = pgTable("emailOtp", {
+  email: text("email").primaryKey(),
+  codeHash: text("codeHash"),
+  expiresAt: timestamp("expiresAt", { mode: "date" }).notNull(),
+  windowStartedAt: timestamp("windowStartedAt", { mode: "date" }).notNull(),
+  requestCount: integer("requestCount").notNull().default(1),
+  attemptWindowStartedAt: timestamp("attemptWindowStartedAt", { mode: "date" }).notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  consumedAt: timestamp("consumedAt", { mode: "date" }),
+});
 export const profiles = pgTable("profile", {
   userId: text("userId").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   headline: text("headline"), company: text("company"), industry: text("industry"),
   neighborhood: text("neighborhood"), refCode: text("refCode"), invitedBy: text("invitedBy"), isDemo: boolean("isDemo").default(false), ageOk: boolean("ageOk").default(false), about: text("about"), lookingFor: text("lookingFor"), workingOn: text("workingOn"), showOnHome: boolean("showOnHome").default(false), canHelp: text("canHelp"), weekly: boolean("weekly").default(true), freeUntil: timestamp("freeUntil"), foundingNo: integer("foundingNo"), completedAt: timestamp("completedAt"), availability: jsonb("availability"), city: text("city"), linkedinUrl: text("linkedinUrl"),
   skills: jsonb("skills"), experience: jsonb("experience"), education: jsonb("education"),
   updatedAt: timestamp("updatedAt").defaultNow(),
-});
+}, (profile) => [uniqueIndex("profile_ref_code_unique").on(profile.refCode)]);
 export const swipes = pgTable("swipe", { from: text("fromId").notNull(), to: text("toId").notNull(), yes: boolean("yes").notNull(), at: timestamp("at").defaultNow() }, (t) => [primaryKey({ columns: [t.from, t.to] })]);
 export const matches = pgTable("match", { id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()), a: text("a").notNull(), b: text("b").notNull(), when: text("whenText"), place: text("place"), met: boolean("met"), status: text("status"), proposedBy: text("proposedBy"), reminded: boolean("reminded"), cheatSent: boolean("cheatSent"), at: timestamp("at").defaultNow() });
 export const blocks = pgTable("block", { from: text("fromId").notNull(), to: text("toId").notNull(), reason: text("reason").notNull(), at: timestamp("at").defaultNow() }, (t) => [primaryKey({ columns: [t.from, t.to] })]);

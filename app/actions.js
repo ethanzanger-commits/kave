@@ -13,7 +13,9 @@ import { sendMail } from "@/lib/mail";
 import { sendTemplate } from "@/lib/emails";
 import { notify } from "@/lib/push";
 import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
+import { validatePhotoDataUrl } from "@/lib/photo";
 import { gate } from "@/lib/gate";
+import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
@@ -27,23 +29,77 @@ export async function saveProfile(d) {
   await db.update(users).set({ name: t(d.name, 80) }).where(eq(users.id, s.user.id));
   if (!t(d.headline) || !CITIES.includes(d.city)) throw new Error("Add your city and a headline");
   await track(s.user.id, "profile_saved");
-  const v = { ageOk: true, about: t(d.about, 600) || null, lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
+  const v = { about: t(d.about, 600) || null, lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
     linkedinUrl: li(d.linkedinUrl), skills: (d.skills || []).slice(0, 50), experience: (d.experience || []).slice(0, 30),
     education: (d.education || []).slice(0, 10), updatedAt: new Date() };
-  const ref = (await cookies()).get("ref")?.value; let invitedBy = null;
-  if (ref) { const [o] = await db.select({ u: profiles.userId }).from(profiles).where(eq(profiles.refCode, ref)); if (o && o.u !== s.user.id) invitedBy = o.u; }
-  if (!invitedBy) { const [ru0] = await client`select "referredBy" from "user" where id = ${s.user.id}`; if (ru0?.referredBy && ru0.referredBy !== s.user.id) invitedBy = ru0.referredBy; }
   const [prev] = await db.select().from(profiles).where(eq(profiles.userId, s.user.id));
-  const first = !prev?.ageOk;
-  const vv = first ? { ...v, completedAt: new Date() } : v;
-  await db.insert(profiles).values({ userId: s.user.id, ...vv, refCode: Math.random().toString(36).slice(2, 8), invitedBy }).onConflictDoUpdate({ target: profiles.userId, set: vv });
-  const cs = (await cookies()).get("circle")?.value;
-  if (cs && /^[a-z0-9-]{1,40}$/.test(cs)) await joinCircle(client, cs, s.user.id);
-  if (first) {
-    await track(s.user.id, "profile_completed");
-    if (invitedBy) await track(invitedBy, "referral_completed");
-    await sendTemplate(s.user.email, "welcome", { name: s.user.name, base: base() });
-  }
+  const ck = await cookies(), circle = ck.get("circle")?.value;
+  const lookupById = async (referrerId) => {
+    const [r] = await client`select u.id from "user" u join profile p on p."userId" = u.id and p."ageOk" = true where u.id = ${referrerId} and u.id <> ${s.user.id}`;
+    return r?.id;
+  };
+  const lookupByCode = async (code) => {
+    const [r] = await client`select "userId" from profile where "refCode" = ${code} and "ageOk" = true`;
+    return r?.userId;
+  };
+  const { user: capturedUser } = await captureReferralAttribution({
+    userId: s.user.id,
+    source: pu.source,
+    userReferrerId: pu.referredBy,
+    profileReferrerId: prev?.invitedBy,
+    storedChannel: pu.referralChannel,
+    code: ck.get("ref")?.value,
+    channel: ck.get("rch")?.value,
+    fallbackSource: circle && /^[a-z0-9-]{1,40}$/.test(circle) ? "circle:" + circle : ck.get("src")?.value || "direct",
+    lookupById,
+    lookupByCode,
+    claim: async (attribution) => {
+      const [r] = await client`update "user" set source = ${attribution.source}, "referredBy" = ${attribution.referredBy}, "referralChannel" = ${attribution.referralChannel} where id = ${s.user.id} and source is null returning source, "referredBy", "referralChannel"`;
+      return r || null;
+    },
+    read: async () => {
+      const [r] = await client`select source, "referredBy", "referralChannel" from "user" where id = ${s.user.id}`;
+      return r || pu;
+    },
+  });
+  const { referredBy: invitedBy } = await reconcileReferralAttribution({
+    userId: s.user.id,
+    user: capturedUser,
+    profileReferrerId: prev?.invitedBy,
+    lookupById,
+    update: async (current, referredBy, channel) => {
+      const [r] = await client`update "user" set "referredBy" = ${referredBy}, "referralChannel" = ${channel}
+        where id = ${s.user.id} and "referredBy" is not distinct from ${current.referredBy}
+          and "referralChannel" is not distinct from ${current.referralChannel}
+        returning source, "referredBy", "referralChannel"`;
+      return r || null;
+    },
+    read: async () => {
+      const [r] = await client`select source, "referredBy", "referralChannel" from "user" where id = ${s.user.id}`;
+      return r || null;
+    },
+  });
+  const vv = { ...v, invitedBy };
+  const persistProfile = (refCode) => db.insert(profiles).values({ userId: s.user.id, ...vv, ageOk: false, completedAt: null, refCode }).onConflictDoUpdate({
+    target: profiles.userId,
+    set: { ...vv, refCode: preserveReferralCode(profiles.refCode) },
+  });
+  if (prev?.refCode) await persistProfile(prev.refCode);
+  else await insertWithUniqueReferralCode((code) => persistProfile(code));
+  if (circle && /^[a-z0-9-]{1,40}$/.test(circle)) await joinCircle(client, circle, s.user.id);
+  const first = await completeProfileOnce(
+    async () => {
+      const [completed] = await db.update(profiles).set({ ageOk: true, completedAt: new Date() })
+        .where(and(eq(profiles.userId, s.user.id), eq(profiles.ageOk, false)))
+        .returning({ userId: profiles.userId });
+      return Boolean(completed);
+    },
+    async () => {
+      await track(s.user.id, "profile_completed");
+      if (invitedBy) await track(invitedBy, "referral_completed");
+      await sendTemplate(s.user.email, "welcome", { name: s.user.name, base: base() });
+    },
+  );
   revalidatePath("/profile");
   return { first };
 }
@@ -123,7 +179,7 @@ export async function checkIn(fd) {
 
 export async function savePhoto(dataUrl) {
   const s = await auth(); if (!s) return;
-  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(dataUrl || "") || dataUrl.length > 80000) throw new Error("Bad photo");
+  await validatePhotoDataUrl(dataUrl);
   await db.update(users).set({ image: dataUrl }).where(eq(users.id, s.user.id));
   revalidatePath("/profile");
 }
