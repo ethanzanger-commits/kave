@@ -366,3 +366,39 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 .shareopt>summary{display:flex;align-items:center;gap:var(--s2)}
 .sec-h{display:flex;align-items:center;gap:var(--s2)}
 .next .ico{margin-right:var(--s1)}
+
+/* Kave 3.0 inbox */
+.inbox-head{display:flex;align-items:end;justify-content:space-between;gap:var(--s3);margin:var(--s5) 0 var(--s4)}
+.inbox-head .title{margin:.2rem 0}.inbox-head .lede{margin:0;color:var(--muted)}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--muted);font-weight:700;margin:0}
+.inbox-total{font-size:var(--t-xs);font-weight:700;color:var(--orange);white-space:nowrap}
+.inbox-list{border-top:1px solid var(--line)}
+.inbox-row{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s2);border-bottom:1px solid var(--line);text-decoration:none;min-height:84px}
+.inbox-row:hover{background:var(--tint)}
+.inbox-avatar{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--tint);color:var(--ink);font:400 1.3rem var(--font-display);text-decoration:none}
+.inbox-avatar img{width:100%;height:100%;object-fit:cover}
+.inbox-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.inbox-name{display:flex;align-items:center;gap:var(--s2);font-weight:700}
+.inbox-name i{font-style:normal;background:var(--orange);color:white;border-radius:99px;min-width:19px;height:19px;padding:0 5px;display:inline-grid;place-items:center;font-size:11px}
+.inbox-preview{color:var(--muted);font-size:var(--t-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inbox-date{font-size:var(--t-xs);color:var(--muted);align-self:flex-start;white-space:nowrap}
+.inbox-row.is-unread .inbox-preview{color:var(--ink);font-weight:600}
+.inbox-empty{max-width:29rem;margin:4rem auto;text-align:center;padding:var(--s5) var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.inbox-coffee{font-size:2.5rem}.inbox-empty p{color:var(--muted);line-height:1.6}
+.inbox-empty .primary{display:inline-flex;text-decoration:none;margin-top:var(--s3)}
+.inbox-back{display:inline-flex;min-height:44px;align-items:center;color:var(--muted);text-decoration:none;font-size:var(--t-sm)}
+.conversation-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.conversation-head h1{font:400 var(--t-lg)/1.2 var(--font-display);margin:0}.conversation-head p{margin:4px 0 0;color:var(--muted);font-size:var(--t-sm)}
+.conversation-profile{margin-left:auto;font-size:var(--t-sm);text-decoration:none}
+.conversation{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s4) 0;min-height:16rem}
+.bubble-wrap{max-width:min(82%,34rem);display:flex;flex-direction:column;gap:4px}
+.bubble-wrap.mine{align-self:flex-end;align-items:flex-end}
+.bubble-wrap.theirs{align-self:flex-start;align-items:flex-start}
+.bubble{margin:0;padding:.75rem .95rem;border-radius:16px;background:var(--tint);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble-wrap.mine .bubble{background:var(--ink);color:var(--paper);border-bottom-right-radius:5px}
+.bubble-wrap.theirs .bubble{border-bottom-left-radius:5px}
+.bubble-wrap time{font-size:10px;color:var(--muted);padding:0 4px}
+.conversation-empty{margin:auto;color:var(--muted);text-align:center}
+.conversation-compose{position:sticky;bottom:var(--nav-h);background:var(--paper);padding:var(--s2) 0 calc(var(--s2) + var(--safe-b));border-top:1px solid var(--line)}
+.conversation-compose .msg{margin:0}
+@media(max-width:640px){.inbox-head{align-items:flex-start}.inbox-row{padding:var(--s3) 0}.inbox-avatar{width:46px;height:46px}.conversation-compose{bottom:calc(var(--nav-h) + var(--safe-b))}}

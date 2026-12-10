@@ -16,7 +16,7 @@ import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
 import { validatePhotoDataUrl } from "@/lib/photo";
 import { gate } from "@/lib/gate";
 import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
-import { and, eq, or, inArray } from "drizzle-orm";
+import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
 const t = (v, n = 200) => (v ? String(v).slice(0, n) : null);
@@ -254,12 +254,23 @@ export async function sendMessage(fd) {
     try {
       if (!prev || prev.fromId !== s.user.id) {
         const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
-        await sendTemplate(ou?.email, "newMessage", { from: short(s.user.name, s.user.email), text, base: base() }); await notify(ou?.id, "New message from " + short(s.user.name, s.user.email), String(text).slice(0, 80), "/matches");
+        await sendTemplate(ou?.email, "newMessage", { from: short(s.user.name, s.user.email), text, base: base() }); await notify(ou?.id, "New message from " + short(s.user.name, s.user.email), String(text).slice(0, 80), `/inbox/${id}`);
       }
     } catch (e) { console.error("[message] notify failed", e?.message); }
-    await track(s.user.id, "message_sent"); revalidatePath("/matches");
+    await track(s.user.id, "message_sent"); revalidatePath("/matches"); revalidatePath("/inbox"); revalidatePath(`/inbox/${id}`);
     return { ok: true };
   } catch (e) { console.error("[message] send failed", e?.message); return { ok: false, error: "Couldn't send. Try again." }; }
+}
+export async function markMessagesRead(matchId) {
+  const s = await auth(); if (!s?.user?.id || !matchId) return;
+  const id = String(matchId);
+  const [m] = await db.select().from(matches).where(eq(matches.id, id));
+  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
+  await db.update(messages).set({ readAt: new Date() }).where(and(
+    eq(messages.matchId, id), ne(messages.fromId, s.user.id), isNull(messages.readAt)
+  ));
+  revalidatePath("/inbox");
+  revalidatePath(`/inbox/${id}`);
 }
 export async function toggleFree() {
   const s = await auth(); if (!s) return;
