@@ -1,31 +1,21 @@
 import NextAuth from "next-auth";
 import LinkedIn from "next-auth/providers/linkedin";
 import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { db } from "@/db";
-import { sendMail, fromAddress } from "@/lib/mail";
-import { copy } from "@/lib/emails";
-import { users, accounts, verificationTokens } from "@/schema";
+import { asc, eq, sql } from "drizzle-orm";
+import { client, db } from "@/db";
+import { cleanEmail } from "@/lib/mail";
+import { users, accounts } from "@/schema";
 import { track } from "@/lib/track";
+import { createEmailOtpStore, verifyEmailCode } from "@/lib/emailOtp";
 
-const EmailProvider = {
-  id: "nodemailer",
-  name: "Email",
-  type: "email",
-  maxAge: 24 * 60 * 60,
-  from: fromAddress(),
-  async sendVerificationRequest({ identifier, url }) {
-    const safe = `${new URL(url).origin}/login/confirm?u=${encodeURIComponent(url)}`;
-    const ok = await sendMail(identifier, ...copy("signin", { url: safe }));
-    if (!ok) throw new Error("Email failed");
-  },
-};
+const otpStore = createEmailOtpStore(client);
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db, {
     usersTable: users,
     accountsTable: accounts,
-    verificationTokensTable: verificationTokens,
   }),
   trustHost: true,
   session: { strategy: "jwt" },
@@ -36,11 +26,53 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...(process.env.AUTH_GOOGLE_ID
       ? [Google({ allowDangerousEmailAccountLinking: true })]
       : []),
-    EmailProvider,
+    Credentials({
+      id: "email-otp",
+      name: "Email code",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        code: { label: "Verification code", type: "text" },
+      },
+      async authorize(credentials) {
+        const email = cleanEmail(credentials?.email);
+        const secret = process.env.AUTH_SECRET;
+        if (!email || !secret) return null;
+        const valid = await verifyEmailCode({
+          email,
+          code: credentials?.code,
+          secret,
+          store: otpStore,
+        });
+        if (!valid) return null;
+
+        let [user] = await db.select().from(users)
+          .where(sql`lower(${users.email}) = ${email}`)
+          .orderBy(asc(users.createdAt))
+          .limit(1);
+        if (!user) {
+          const [created] = await db.insert(users)
+            .values({ email, emailVerified: new Date() })
+            .onConflictDoNothing({ target: users.email })
+            .returning();
+          if (created) await track(created.id, "signup_completed");
+          [user] = created
+            ? [created]
+            : await db.select().from(users)
+              .where(sql`lower(${users.email}) = ${email}`)
+              .orderBy(asc(users.createdAt))
+              .limit(1);
+        } else if (!user.emailVerified) {
+          [user] = await db.update(users)
+            .set({ emailVerified: new Date() })
+            .where(eq(users.id, user.id))
+            .returning();
+        }
+        return user ? { id: user.id, email: user.email, name: user.name, image: user.image } : null;
+      },
+    }),
   ],
   pages: {
     signIn: "/login",
-    verifyRequest: "/login/check",
     error: "/login",
   },
   events: {

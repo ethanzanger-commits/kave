@@ -15,6 +15,16 @@ export const verificationTokens = pgTable("verificationToken", {
   identifier: text("identifier").notNull(), token: text("token").notNull(),
   expires: timestamp("expires", { mode: "date" }).notNull(),
 }, (v) => [primaryKey({ columns: [v.identifier, v.token] })]);
+export const emailOtps = pgTable("emailOtp", {
+  email: text("email").primaryKey(),
+  codeHash: text("codeHash"),
+  expiresAt: timestamp("expiresAt", { mode: "date" }).notNull(),
+  windowStartedAt: timestamp("windowStartedAt", { mode: "date" }).notNull(),
+  requestCount: integer("requestCount").notNull().default(1),
+  attemptWindowStartedAt: timestamp("attemptWindowStartedAt", { mode: "date" }).notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  consumedAt: timestamp("consumedAt", { mode: "date" }),
+});
 export const profiles = pgTable("profile", {
   userId: text("userId").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   headline: text("headline"), company: text("company"), industry: text("industry"),
