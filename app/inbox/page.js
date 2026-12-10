@@ -20,7 +20,7 @@ export default async function InboxPage() {
     const otherId = m.a === me ? m.b : m.a, person = byId[otherId];
     const thread = all.filter((x) => x.matchId === m.id).sort((a, b) => new Date(a.at || 0) - new Date(b.at || 0));
     return { id: m.id, otherId, person, last: thread[thread.length - 1], unread: thread.filter((x) => x.fromId !== me && !x.readAt).length, count: thread.length };
-  }).filter((x) => x.person && x.count > 0).sort((a, b) => new Date(b.last.at || 0) - new Date(a.last.at || 0));
+  }).filter((x) => x.person).sort((a, b) => new Date(b.last?.at || 0) - new Date(a.last?.at || 0));
   const unreadTotal = conversations.reduce((n, x) => n + x.unread, 0);
   return <main>
     <Nav />
@@ -28,11 +28,11 @@ export default async function InboxPage() {
     {conversations.length ? <div className="inbox-list">
       {conversations.map((c) => {
         const name = short(c.person.u.name, c.person.u.email);
-        const mine = c.last.fromId === me;
+        const mine = c.last?.fromId === me;
         return <a className={"inbox-row" + (c.unread ? " is-unread" : "")} href={"/inbox/" + c.id} key={c.id}>
           <span className="inbox-avatar">{c.person.u.image ? <img src={c.person.u.image} alt="" /> : (name || "?").slice(0,1)}</span>
-          <span className="inbox-copy"><span className="inbox-name">{name}{c.unread > 0 && <i>{c.unread}</i>}</span><span className="inbox-preview">{mine ? "You: " : ""}{c.last.text}</span></span>
-          <span className="inbox-date">{c.last.at ? new Date(c.last.at).toLocaleDateString("en-IL", { day:"numeric", month:"short" }) : ""}</span>
+          <span className="inbox-copy"><span className="inbox-name">{name}{c.unread > 0 && <i>{c.unread}</i>}</span><span className="inbox-preview">{c.last ? (mine ? "You: " : "") + c.last.text : "Start the conversation"}</span></span>
+          <span className="inbox-date">{c.last?.at ? new Date(c.last.at).toLocaleDateString("en-IL", { day:"numeric", month:"short" }) : ""}</span>
         </a>;
       })}
     </div> : <section className="inbox-empty"><span className="inbox-coffee">☕</span><h2>A little quiet in here.</h2><p>Your conversations with Kave matches will show up here. Find someone interesting and start with a hello.</p><a className="primary" href="/discover">Discover people</a></section>}
