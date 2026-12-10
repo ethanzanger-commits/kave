@@ -9,8 +9,8 @@ test("matching score is symmetric: neither member's value is weighted more", () 
 });
 
 test("two-way professional value is scored and explained", () => {
-  const a = { lookingFor: "hiring strategy", canHelp: "product analytics" };
-  const b = { lookingFor: "product analytics", canHelp: "hiring strategy" };
+  const a = { lookingFor: "hiring", canHelp: "analytics" };
+  const b = { lookingFor: "analytics", canHelp: "hiring" };
   const result = matchBreakdown(a, b);
   assert.equal(result.signals.aCanHelp, 1);
   assert.equal(result.signals.bCanHelp, 1);
