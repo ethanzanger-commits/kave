@@ -68,13 +68,13 @@ export async function createBroadcast(fd) {
  const [message]=await client`insert into community_message (title,body,audience,filter_value,created_by) values (${title},${body},${audience},${filterValue||null},${s.user.id}) returning id`;
  if(!message?.id)throw new Error("Could not create community message");
  if(audience==="all"){
-  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true on conflict do nothing`;
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false on conflict do nothing`;
  }else if(audience==="incomplete"){
-  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},u.id from "user" u left join profile p on p."userId"=u.id where p."ageOk" is distinct from true and u.id<>${s.user.id} on conflict do nothing`;
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},u.id from "user" u left join profile p on p."userId"=u.id where coalesce(p."isDemo",false)=false and p."ageOk" is distinct from true and u.id<>${s.user.id} on conflict do nothing`;
  }else if(audience==="city"){
-  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and lower(coalesce(p.city,''))=lower(${filterValue}) on conflict do nothing`;
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false and lower(coalesce(p.city,''))=lower(${filterValue}) on conflict do nothing`;
  }else{
-  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and lower(coalesce(p.industry,''))=lower(${filterValue}) on conflict do nothing`;
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false and lower(coalesce(p.industry,''))=lower(${filterValue}) on conflict do nothing`;
  }
  revalidatePath("/admin/broadcasts");
 }
