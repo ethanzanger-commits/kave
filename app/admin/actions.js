@@ -63,7 +63,7 @@ export async function createBroadcast(fd) {
  const body=String(fd.get("body")||"").trim().slice(0,2000);
  const audience=String(fd.get("audience")||"all");
  const filterValue=String(fd.get("filterValue")||"").trim().slice(0,80);
- if(!title||!body||!["all","incomplete","city","industry"].includes(audience))return;
+ if(fd.get("confirm")!=="yes"||!title||!body||!["all","incomplete","city","industry"].includes(audience))return;
  if((audience==="city"||audience==="industry")&&!filterValue)return;
  const [message]=await client`insert into community_message (title,body,audience,filter_value,created_by) values (${title},${body},${audience},${filterValue||null},${s.user.id}) returning id`;
  if(!message?.id)throw new Error("Could not create community message");
