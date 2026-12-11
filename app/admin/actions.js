@@ -57,7 +57,8 @@ export async function reviewStory(fd) {
  
 // Community announcements are delivered in-app only; this action never sends email.
 export async function createBroadcast(fd) {
- const s=await admin();
+ const s=await auth();
+ if(!s || !isAdmin(s.user.email)) throw new Error("Admin only");
  const title=String(fd.get("title")||"").trim().slice(0,100);
  const body=String(fd.get("body")||"").trim().slice(0,2000);
  const audience=String(fd.get("audience")||"all");
