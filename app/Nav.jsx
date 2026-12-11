@@ -10,7 +10,9 @@ async function counts(me) {
       + (select count(*) from intro i where (i.a = ${me} and i."aYes" is null) or (i.b = ${me} and i."bYes" is null))::int as pending,
       (select count(*) from match m where (m.a = ${me} or m.b = ${me}) and case when m."whenText" ~ '^\\d{4}-\\d{2}-\\d{2}T' then m."whenText"::timestamp > (now() at time zone 'Asia/Jerusalem') else false end and (m.status = 'confirmed' or (m.status is null)))::int as upcoming,
       (select count(*) from message msg join match m on m.id = msg."matchId" where (m.a = ${me} or m.b = ${me}) and msg."fromId" <> ${me} and msg."readAt" is null)::int as unread`;
-    return { pending: Number(r.pending || 0), upcoming: Number(r.upcoming || 0), unread: Number(r.unread || 0), updates: Number((await client`select count(*)::int as c from community_message_recipient where user_id=${me} and read_at is null`)[0]?.c || 0) };
+    let updates = 0;
+    try { updates = Number((await client`select count(*)::int as c from community_message_recipient where user_id=${me} and read_at is null`)[0]?.c || 0); } catch {}
+    return { pending: Number(r.pending || 0), upcoming: Number(r.upcoming || 0), unread: Number(r.unread || 0), updates };
   } catch { return { pending: 0, upcoming: 0, unread: 0, updates: 0 }; }
 }
 export default async function Nav({ minimal = false }) {
