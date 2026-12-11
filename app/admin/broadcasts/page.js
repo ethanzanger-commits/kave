@@ -13,7 +13,7 @@ export default async function Broadcasts() {
  <label>Who should receive it?<select name="audience" defaultValue="all">
  <option value="all">All completed members</option><option value="incomplete">People who haven't completed their profile</option><option value="city">Members in a city</option><option value="industry">Members in an industry</option></select></label>
  <label>City or industry (only for a filtered audience)<input name="filterValue" maxLength={80} placeholder="e.g. Jerusalem or Technology"/></label>
- <p className="hint">Delivered inside Kave. This action does not send email.</p><button className="primary">Send community message</button>
+ <label><input type="checkbox" name="confirm" value="yes" required/> I confirm this message should be sent to the selected audience.</label><p className="hint">Delivered inside Kave. This action does not send email.</p><button className="primary">Send community message</button>
  </form></section>
  <section className="card"><h2>Recent messages</h2>{rows.length===0?<p>No community messages yet.</p>:<div style={{overflowX:"auto"}}><table><thead><tr><th>Message</th><th>Audience</th><th>Recipients</th><th>Read</th><th>Sent</th></tr></thead><tbody>
  {rows.map(r=><tr key={r.id}><td><b>{r.title}</b><br/><small>{r.body}</small></td><td>{r.audience}{r.filter_value?": "+r.filter_value:""}</td><td>{r.recipients}</td><td>{r.read_count}</td><td>{new Date(r.created_at).toLocaleDateString("en-IL")}</td></tr>)}</tbody></table></div>}</section>
