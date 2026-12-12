@@ -402,3 +402,72 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 .conversation-compose{position:sticky;bottom:var(--nav-h);background:var(--paper);padding:var(--s2) 0 calc(var(--s2) + var(--safe-b));border-top:1px solid var(--line)}
 .conversation-compose .msg{margin:0}
 @media(max-width:640px){.inbox-head{align-items:flex-start}.inbox-row{padding:var(--s3) 0}.inbox-avatar{width:46px;height:46px}.conversation-compose{bottom:calc(var(--nav-h) + var(--safe-b))}}
+
+
+/* ---------- Kave 3.0 art direction: sun-washed Mediterranean café ---------- */
+:root{
+  --paper:#f7f1e6;
+  --surface:#fffaf2;
+  --ink:#30251f;
+  --ink-2:#49372e;
+  --muted:#78695d;
+  --line:#dfd2c0;
+  --line-soft:#ece2d4;
+  --line-strong:#bba993;
+  --orange:#c65b3d;
+  --orange-ink:#8d3f2d;
+  --tint:#f1dfcf;
+  --danger-bg:#f8e8e3;
+  --danger-line:#e6b9ac;
+  --danger-ink:#792d22;
+  --r:14px;
+  --pop:0 16px 42px rgba(48,37,31,.10);
+}
+body{background:var(--paper);color:var(--ink)}
+main.wide{max-width:72rem}
+h1,h2,h3,.logo{letter-spacing:-.025em}
+h1.display{font-size:clamp(2.8rem,6.2vw,5.6rem);line-height:.99;max-width:11ch;margin:1.4rem 0 1.2rem}
+.lead{color:#6d5d50;line-height:1.65;max-width:36rem}
+.logo,nav .brand{color:var(--ink)}
+.logo span{color:var(--orange)}
+.top{padding:.3rem 0 .9rem}
+.toplink{border-color:var(--line-strong);border-radius:999px;padding:.55rem 1.15rem}
+nav{background:rgba(247,241,230,.96);border-bottom-color:var(--line);backdrop-filter:saturate(120%)}
+nav .brand{font-size:1.55rem}
+nav .links a{border-radius:999px;padding:.45rem .9rem}
+nav .links a[aria-current=page]{background:var(--tint);box-shadow:none;border-radius:999px}
+button,.btn{border-radius:999px;border-color:var(--ink);padding:.7rem 1.25rem}
+button.primary,.btn.primary{background:var(--ink);border-color:var(--ink);color:#fffaf2}
+button.accent,.btn.accent{background:var(--orange);border-color:var(--orange);color:#fffaf2}
+button.accent:hover,.btn.accent:hover{background:#a94a32;border-color:#a94a32}
+.card,.side-card,.intro-card,.inbox-empty{border-radius:18px;border-color:var(--line);box-shadow:0 8px 28px rgba(48,37,31,.045)}
+.photo-frame{border-radius:16px;background:#d8c5ad}
+.photo-frame img,.profile .photo img,.portrait{border-radius:0}
+.avatar{background:#64715b;color:#fffaf2}
+.reasons,.why,.nudge{background:#f1e3d3;border-left-color:var(--orange);border-radius:12px}
+.intro-card{margin:1.5rem 0;background:var(--surface);border-radius:22px;box-shadow:0 20px 55px rgba(48,37,31,.10);transform:rotate(.4deg)}
+.intro-card .mono{background:#68745d;color:#fffaf2;border-radius:14px}
+.intro-card .note{background:#f4ecdf}
+.fakebtn{background:var(--orange);color:#fffaf2;border-radius:999px}
+.hero{gap:clamp(2rem,5vw,5rem)}
+.hero>div:first-child{padding:1.4rem 0}
+.proof{border-top-color:var(--line)}
+.pcard h3 a{text-decoration-color:transparent}
+.pcard h3 a:hover{text-decoration-color:var(--orange)}
+.pcard .reason{background:#f1e3d3}
+.pcard form button{border-radius:999px}
+.section-h{border-top-color:var(--line)}
+.sticky{background:var(--paper);border-top-color:var(--line)}
+.inbox-row:hover,.more div a:hover{background:#f1e3d3}
+.inbox-avatar{background:#e8d8c5;color:var(--ink)}
+.bubble-wrap.mine .bubble{background:var(--ink);color:#fffaf2}
+.bubble-wrap.theirs .bubble{background:#f1e3d3}
+@media(min-width:860px){
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(22rem,.85fr);align-items:center}
+  .hero>div:first-child{padding:2.8rem 0}
+}
+@media(max-width:640px){
+  nav .links a[aria-current=page]{box-shadow:inset 0 2px 0 var(--orange);background:transparent}
+  .hero>div:first-child{padding:.4rem 0}
+  h1.display{font-size:clamp(2.65rem,13vw,4rem)}
+}
