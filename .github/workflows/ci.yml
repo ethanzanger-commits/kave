@@ -11,5 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install
+      # PGlite is used by the isolated database test harness, not by the app runtime.
+      - run: npm install --no-save --package-lock=false @electric-sql/pglite
       - run: node --test tests/*.test.mjs
       - run: npm run build
