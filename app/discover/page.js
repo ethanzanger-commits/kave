@@ -32,7 +32,7 @@ export default async function Discover({ searchParams }) {
   const blocked = new Set(bl.map((b) => (b.from === me ? b.to : b.from)));
   blocked.forEach((id) => seen.add(id));
   const ok = await memberIds(client);
-  const all = (await db.select({ p: profiles, u: users }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
+  const all = (await db.select({ p: profiles, u: { id: users.id, name: users.name, email: users.email } }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
   const name = (r) => short(r.u.name, r.u.email);
 
   if (view === "dismissed") {
