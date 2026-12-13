@@ -14,6 +14,7 @@ export default async function Weekly() {
     <main>
       <AdminNav />
       <h1>Weekly growth</h1>
+      <p><a className="btn" href="/api/admin/export?report=weekly">Download Excel workbook ↓</a></p>
       <p className="lead">Weeks start Monday, Israel time. Every number is counted from real records: accounts, profiles, requests, matches. Link visits are recorded requests, not unique visitors.</p>
       {err && <p className="why">{err}</p>}
       {act && <p><b>{act.members}</b> completed members. <b>{act.wau}</b> active in the last 7 days, <b>{act.mau}</b> in the last 30 (a request, match or message counts as active).</p>}
