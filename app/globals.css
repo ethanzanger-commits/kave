@@ -18,7 +18,8 @@
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem;overflow-x:clip}
+body{overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font:var(--t-base)/1.6 var(--font-ui);-webkit-font-smoothing:antialiased}
 main{max-width:34rem;margin:0 auto;padding:0 var(--s4) 6rem}
 main.wide{max-width:62rem}
