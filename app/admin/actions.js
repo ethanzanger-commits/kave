@@ -78,3 +78,30 @@ export async function createBroadcast(fd) {
  }
  revalidatePath("/admin/broadcasts");
 }
+
+ 
+// Send a private, in-app note to one real member. This never sends email.
+export async function sendDirectMessage(fd) {
+  const s = await auth();
+  if (!s || !isAdmin(s.user.email)) throw new Error("Admin only");
+  const userId = String(fd.get("userId") || "").trim().slice(0, 80);
+  const title = String(fd.get("title") || "").trim().slice(0, 100);
+  const body = String(fd.get("body") || "").trim().slice(0, 2000);
+  if (fd.get("confirm") !== "yes" || !userId || !title || !body) throw new Error("Complete the message and confirm the recipient.");
+  const rows = await client`with target as (
+      select id from real_account where id = ${userId} and id <> ${s.user.id}
+    ), new_message as (
+      insert into community_message (title, body, audience, filter_value, created_by)
+      select ${title}, ${body}, 'member', target.id, ${s.user.id} from target
+      returning id
+    )
+    insert into community_message_recipient (message_id, user_id)
+    select new_message.id, target.id from new_message cross join target
+    on conflict do nothing
+    returning message_id`;
+  if (!rows.length) throw new Error("That member could not be found. Refresh the People page and try again.");
+  revalidatePath("/admin/people");
+  revalidatePath("/admin/broadcasts");
+  revalidatePath("/updates");
+  revalidatePath(`/admin/message/${userId}`);
+}
