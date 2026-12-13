@@ -4,7 +4,6 @@ import { auth } from "@/auth";
 import { db, client } from "@/db";
 import { profiles, users, matches, thanks, messages, intros, swipes, blocks } from "@/schema";
 import { eq, or, inArray } from "drizzle-orm";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { schedule, blockUser, checkIn, sendThanks, respond, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
 import BookForm from "../BookForm";
@@ -52,7 +51,6 @@ export default async function Matches() {
   const pins = await cafePins(mine?.city || mine?.neighborhood);
   const near = pins.pins.map((x) => x.name).slice(0, 6);
   const invited = (await db.select({ id: profiles.userId }).from(profiles).where(eq(profiles.invitedBy, me))).length;
-  const host = (await headers()).get("host");
   const now = new Date();
   const booked = (m) => m.when && m.status !== "proposed";
   const future = (m) => new Date(m.when) > now;
