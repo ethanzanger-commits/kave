@@ -10,8 +10,9 @@ import Flair from "./Flair";
 export function Photo({ u, name, size }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [u.image]);
-  return u.image && !failed
-    ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" onError={() => setFailed(true)} {...(size ? { width: size, height: size } : {})} />
+  const src = u?.id ? `/api/photo/${u.id}` : "";
+  return src && !failed
+    ? <img src={src} alt={`Photo of ${name}`} loading="lazy" decoding="async" onError={() => setFailed(true)} {...(size ? { width: size, height: size } : {})} />
     : <div className="avatar" aria-label={`No photo available for ${name}`}>{(name || "?")[0]}</div>;
 }
 export default function MemberCard({ r, reason, win = {}, children, cta = "Ask for a coffee" }) {
