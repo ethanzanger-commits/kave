@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { isAdmin } from "@/lib/isAdmin";
 import { client } from "@/db";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 async function admin() { const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only"); }
 export async function createCircle(fd) {
   await admin();
@@ -104,4 +105,5 @@ export async function sendDirectMessage(fd) {
   revalidatePath("/admin/broadcasts");
   revalidatePath("/updates");
   revalidatePath(`/admin/message/${userId}`);
+  redirect(`/admin/message/${userId}?sent=1`);
 }
