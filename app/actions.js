@@ -249,9 +249,13 @@ export async function respond(fd) {
       .where(and(eq(matches.id, id), eq(matches.status, "proposed"), ne(matches.proposedBy, s.user.id)))
       .returning({ id: matches.id });
     if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
-    await track(s.user.id, "booked");
-    await track(other, "booked");
-    await track(s.user.id, "coffee_confirmed");
+    try {
+      await track(s.user.id, "booked");
+      await track(other, "booked");
+      await track(s.user.id, "coffee_confirmed");
+    } catch (e) {
+      console.error("[coffee] confirmation tracking failed", e?.message);
+    }
   } else {
     const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, reminded: false })
       .where(and(eq(matches.id, id), eq(matches.status, "proposed")))
@@ -265,9 +269,13 @@ export async function respond(fd) {
 
   // The coffee state is the source of truth. Notification delivery must never
   // make a successful accept/withdraw look like a failed button press.
+  const [ou] = await db.select().from(users).where(eq(users.id, other));
   try {
-    const [ou] = await db.select().from(users).where(eq(users.id, other));
     await sendTemplate(ou?.email, act === "accept" ? "coffeeConfirmed" : "coffeeCancelled", { from: short(s.user.name, s.user.email), base: base() });
+  } catch (e) {
+    console.error("[coffee] response email failed", e?.message);
+  }
+  try {
     await notify(ou?.id, act === "accept" ? "Coffee confirmed" : "Coffee cancelled", short(s.user.name, s.user.email), "/matches");
   } catch (e) {
     console.error("[coffee] response notification failed", e?.message);
