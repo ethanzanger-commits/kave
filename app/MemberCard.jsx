@@ -9,7 +9,7 @@ import Flair from "./Flair";
 // `reason` is a single real line (from reasons() or canHelp), never invented.
 export function Photo({ u, name, size }) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [u.image]);
+  useEffect(() => setFailed(false), [u.id]);
   const src = u?.id ? `/api/photo/${u.id}` : "";
   return src && !failed
     ? <img src={src} alt={`Photo of ${name}`} loading="lazy" decoding="async" onError={() => setFailed(true)} {...(size ? { width: size, height: size } : {})} />
