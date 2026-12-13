@@ -76,7 +76,7 @@ export default async function Matches() {
         <div className="who">
           <a href={"/member/" + o.p.userId}>{o.u.image ? <img src={o.u.image} alt={`Photo of ${oname}`} width="56" height="56" referrerPolicy="no-referrer" /> : <div className="avatar">{(o.u.name || "?")[0]}</div>}</a>
           <div><h2 style={{ margin: 0 }}><a href={"/member/" + o.p.userId} style={{ textDecoration: "none" }}>{oname}</a></h2><p className="role" style={{ margin: 0 }}>{o.p.headline}</p></div>
-          <span className="ibs"><IL href={"/member/" + o.p.userId} n="user" label="View profile" />{o.p.linkedinUrl && <IL href={o.p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" />}</span>
+          <span className="ibs"><IL href={"/member/" + o.p.userId} n="user" label="View profile" />{o.p.linkedinUrl && <IL href={o.p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" />}<a className="conversation-profile" href={`/inbox/${m.id}`}>Message on Kave</a></span>
         </div>
         <Steps at={m.met === true ? 5 : m.status === "proposed" ? 3 : booked(m) ? 4 : 2} />
         {next && <p className={"next" + (state === "action" ? " act" : "")}>{next}</p>}
@@ -87,7 +87,6 @@ export default async function Matches() {
           <div className="ibs row-i">
             {future(m) && m.place && <IL href={"https://www.google.com/maps/dir/?api=1&destination=" + dest} n="pin" label="Directions" target="_blank" rel="noopener noreferrer" />}
             {gcal(m) && <IL href={gcal(m)} n="calendar" label="Add to calendar" />}
-            <a className="conversation-profile" href={`/inbox/${m.id}`}>Message on Kave</a>
             <IL href={`/card/${m.id}`} n="card" label="Coffee card" />
             <IL href={`/coffee/${m.id}`} n="book" label="Cheat sheet" />
           </div>
