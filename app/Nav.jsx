@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { client } from "@/db";
 import NavLinks from "./NavLinks";
-// Primary nav is four items. Secondary pages live under the menu. Badges show real counts only.
+// Primary navigation is for the actions members use most. Unready Circles are hidden.
 async function counts(me) {
   try {
     const [r] = await client`select
@@ -16,7 +16,6 @@ async function counts(me) {
   } catch { return { pending: 0, upcoming: 0, unread: 0, updates: 0 }; }
 }
 export default async function Nav({ minimal = false }) {
-  // minimal: shown while a profile is unfinished, so the only way forward is the form (no links that bounce back).
   if (minimal) return <nav className="minimal" aria-label="Main"><span className="brand">kave</span></nav>;
   const s = await auth().catch(() => null);
   const c = s?.user?.id ? await counts(s.user.id) : { pending: 0, upcoming: 0, unread: 0, updates: 0 };
@@ -24,7 +23,7 @@ export default async function Nav({ minimal = false }) {
     <nav aria-label="Main">
       <a className="brand" href="/discover">kave</a>
       <NavLinks pending={c.pending > 0 ? c.pending : 0} upcoming={c.upcoming} unread={c.unread} />
-      <details className="more"><summary>More</summary><div><a href="/updates">Community updates{c.updates > 0 ? " (" + c.updates + ")" : ""}</a><a href="/saved">Saved members</a><a href="/circles">Circles</a><a href="/leaderboard">Leaders</a><a href="/invite">Invite and impact</a><a href="/how-to">How it works</a><a href="/contact">Contact</a></div></details>
+      <details className="more"><summary>More</summary><div><a href="/updates">Community updates{c.updates > 0 ? " (" + c.updates + ")" : ""}</a><a href="/saved">Saved members</a><a href="/leaderboard">Leaders</a><a href="/how-to">How it works</a><a href="/contact">Contact</a></div></details>
     </nav>
   );
 }
