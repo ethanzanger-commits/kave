@@ -88,7 +88,7 @@ export default async function Matches() {
           <div className="ibs row-i">
             {future(m) && m.place && <IL href={"https://www.google.com/maps/dir/?api=1&destination=" + dest} n="pin" label="Directions" target="_blank" rel="noopener noreferrer" />}
             {gcal(m) && <IL href={gcal(m)} n="calendar" label="Add to calendar" />}
-            <IL href={`https://wa.me/?text=${encodeURIComponent("Coffee booked on kave https://" + host + "/card/" + m.id)}`} n="share" label="Share on WhatsApp" />
+            <a className="conversation-profile" href={`/inbox/${m.id}`}>Message on Kave</a>
             <IL href={`/card/${m.id}`} n="card" label="Coffee card" />
             <IL href={`/coffee/${m.id}`} n="book" label="Cheat sheet" />
           </div>
