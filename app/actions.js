@@ -232,16 +232,47 @@ export async function withdrawStory(fd) {
 
 const base = () => process.env.APP_URL || "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export async function respond(fd) {
-  const s = await auth(); if (!s) return; const id = fd.get("id"), act = fd.get("a");
+  const s = await auth();
+  if (!s?.user?.id) return { ok: false, error: "Sign in again." };
+  const id = String(fd.get("id") || "");
+  const act = String(fd.get("a") || "");
+  if (!id || !["accept", "cancel"].includes(act)) return { ok: false, error: "That action isn't valid." };
+
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
+  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false, error: "This isn't your coffee." };
+  if (m.status !== "proposed") return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
+
   const other = m.a === s.user.id ? m.b : m.a;
-  if (act === "accept" && m.proposedBy !== s.user.id && m.when) { await db.update(matches).set({ status: "confirmed" }).where(eq(matches.id, id)); await track(s.user.id, "booked"); await track(other, "booked"); await track(s.user.id, "coffee_confirmed"); }
-  else if (act === "cancel") await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null }).where(eq(matches.id, id));
-  else return;
-  const [ou] = await db.select().from(users).where(eq(users.id, other));
-  await sendTemplate(ou?.email, act === "accept" ? "coffeeConfirmed" : "coffeeCancelled", { from: short(s.user.name, s.user.email), base: base() }); await notify(ou?.id, act === "accept" ? "Coffee confirmed" : "Coffee cancelled", short(s.user.name, s.user.email), "/matches");
+  if (act === "accept") {
+    if (m.proposedBy === s.user.id || !m.when) return { ok: false, error: "You can only accept the other person's proposal." };
+    const changed = await db.update(matches).set({ status: "confirmed" })
+      .where(and(eq(matches.id, id), eq(matches.status, "proposed"), ne(matches.proposedBy, s.user.id)))
+      .returning({ id: matches.id });
+    if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
+    await track(s.user.id, "booked");
+    await track(other, "booked");
+    await track(s.user.id, "coffee_confirmed");
+  } else {
+    const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, reminded: false })
+      .where(and(eq(matches.id, id), eq(matches.status, "proposed")))
+      .returning({ id: matches.id });
+    if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
+  }
+
   revalidatePath("/matches");
+  revalidatePath("/inbox");
+  revalidatePath(`/inbox/${id}`);
+
+  // The coffee state is the source of truth. Notification delivery must never
+  // make a successful accept/withdraw look like a failed button press.
+  try {
+    const [ou] = await db.select().from(users).where(eq(users.id, other));
+    await sendTemplate(ou?.email, act === "accept" ? "coffeeConfirmed" : "coffeeCancelled", { from: short(s.user.name, s.user.email), base: base() });
+    await notify(ou?.id, act === "accept" ? "Coffee confirmed" : "Coffee cancelled", short(s.user.name, s.user.email), "/matches");
+  } catch (e) {
+    console.error("[coffee] response notification failed", e?.message);
+  }
+  return { ok: true };
 }
 export async function sendMessage(fd) {
   try {
@@ -271,6 +302,7 @@ export async function markMessagesRead(matchId) {
   ));
   revalidatePath("/inbox");
   revalidatePath(`/inbox/${id}`);
+  revalidatePath("/matches");
 }
 export async function toggleFree() {
   const s = await auth(); if (!s) return;
