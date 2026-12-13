@@ -20,8 +20,7 @@ export default async function People({ searchParams }) {
       <p>{tab("incomplete", "Incomplete profiles")}{tab("stalled", "Finished, no coffee yet")}{tab("inactive", "Inactive 14+ days")}</p>
       {err && <p className="why">{err}</p>}
       <p><b>{rows.length}</b> {rows.length === 1 ? "person" : "people"}. A personal message works better than a mass email.</p>
-      {rows.length > 0 && <><label>All emails (copy into the BCC field)<textarea readOnly rows={3} value={rows.map((r) => r.email).filter(Boolean).join(", ")} /></label>
-        <ul className="people">{rows.map((r) => <li key={r.id}><div className="info"><h3>{r.name || "No name"} <small>{r.source || "unknown source"}</small></h3><a className="chip" href={"/admin/message/" + encodeURIComponent(r.id)}>Message in Kave</a><p><a href={"mailto:" + r.email}>{r.email}</a></p><p><small>{r.note}</small></p></div></li>)}</ul></>}
+      {rows.length > 0 && <ul className="people">{rows.map((r) => <li key={r.id}><div className="info"><h3>{r.name || "No name"} <small>{r.source || "unknown source"}</small></h3><p><small>{r.note}</small></p><a className="chip" href={"/admin/message/" + encodeURIComponent(r.id)}>Send in-app message</a></div></li>)}</ul>}
     </main>
   );
 }
