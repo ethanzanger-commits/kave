@@ -508,3 +508,9 @@ nav .links a[href="/invite"]{white-space:nowrap}
 .admin-footnote{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem}
 @media(max-width:760px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-heading{align-items:flex-start;flex-direction:column}.admin-heading>.btn{width:100%}}
 @media(max-width:560px){.admin-actions-grid{grid-template-columns:1fr}.admin-metrics{gap:.6rem}.admin-metric{padding:.9rem}.admin-metric>strong{font-size:1.8rem}.admin-milestone{padding:1rem}.admin-action{padding:1rem}}
+
+.admin-message-card{max-width:46rem}
+.admin-message-card>p{color:var(--muted)}
+.admin-message-form{margin-top:1.25rem}
+.admin-message-form button{max-width:18rem}
+.admin-message-form label.check{margin:1.25rem 0}
