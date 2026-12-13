@@ -475,3 +475,36 @@ button.accent:hover,.btn.accent:hover{background:#a94a32;border-color:#a94a32}
 /* Keep the key destination labels together, especially My Coffee on narrow screens. */
 nav .links a[href="/matches"],
 nav .links a[href="/invite"]{white-space:nowrap}
+
+/* Kave 3.0 admin overview */
+.admin-home{padding-bottom:5rem}
+.admin-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin:2rem 0 1.5rem}
+.admin-heading .title{margin:.35rem 0}.admin-heading .lead{margin:0;font-size:1rem}
+.admin-heading>.btn{width:auto;white-space:nowrap;margin:0}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.25rem 0}
+.admin-metric{min-width:0;padding:1.1rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.admin-metric>span,.admin-metric>small{display:block;color:var(--muted);font-size:.82rem}
+.admin-metric>strong{display:block;margin:.35rem 0;font:400 clamp(1.7rem,3vw,2.4rem)/1.1 var(--font-display);color:var(--ink)}
+.admin-metric>small{line-height:1.4}
+.admin-milestone{margin:1.5rem 0;padding:1.4rem 1.5rem}
+.admin-milestone-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.admin-milestone h2{font:400 2rem/1.2 var(--font-display);margin:.25rem 0}
+.admin-milestone h2 span{color:var(--muted);font-size:1.2rem}
+.admin-milestone-top>strong{font:400 1.6rem var(--font-display);color:var(--orange)}
+.admin-milestone .bar{height:9px;background:var(--line-soft);margin:.9rem 0 .6rem}
+.admin-milestone .bar div{background:var(--orange);border-radius:99px}
+.admin-section{margin:2.25rem 0}
+.admin-section .section-h{margin-bottom:1rem}
+.admin-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.admin-action{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;align-items:start;gap:.8rem;padding:1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-decoration:none;transition:background .15s,border-color .15s}
+.admin-action:hover{background:#f1e3d3;border-color:var(--line-strong)}
+.admin-action>span:nth-child(2){min-width:0}
+.admin-action b,.admin-action small{display:block}
+.admin-action b{font-size:1rem;margin:.1rem 0 .3rem}
+.admin-action small{font-size:.86rem;line-height:1.5;color:var(--muted)}
+.admin-action>span:last-child{font-size:1.2rem;color:var(--orange);padding-top:.15rem}
+.admin-action-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--orange-ink);font-size:1.2rem}
+.admin-metrics-compact{grid-template-columns:repeat(2,minmax(0,1fr));max-width:42rem}
+.admin-footnote{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem}
+@media(max-width:760px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-heading{align-items:flex-start;flex-direction:column}.admin-heading>.btn{width:100%}}
+@media(max-width:560px){.admin-actions-grid{grid-template-columns:1fr}.admin-metrics{gap:.6rem}.admin-metric{padding:.9rem}.admin-metric>strong{font-size:1.8rem}.admin-milestone{padding:1rem}.admin-action{padding:1rem}}
