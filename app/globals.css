@@ -514,3 +514,21 @@ nav .links a[href="/invite"]{white-space:nowrap}
 .admin-message-form{margin-top:1.25rem}
 .admin-message-form button{max-width:18rem}
 .admin-message-form label.check{margin:1.25rem 0}
+
+
+/* Ask Kave — zero-cost, read-only admin insights */
+.admin-assistant{border:1px solid var(--line,#e7ded2);border-radius:18px;padding:clamp(1rem,2vw,1.5rem);background:var(--surface,#fffdf9)}
+.admin-assistant .section-h{align-items:center}
+.admin-assistant-suggestions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.admin-assistant-suggestions button{border:1px solid var(--line,#e7ded2);border-radius:999px;background:transparent;color:inherit;padding:.55rem .8rem;font:inherit;font-size:.86rem;cursor:pointer}
+.admin-assistant-suggestions button:disabled{opacity:.5;cursor:wait}
+.admin-assistant-thread{display:grid;gap:.65rem;max-height:390px;overflow:auto;margin:1rem 0}
+.admin-assistant-thread article{padding:.85rem 1rem;border-radius:14px;max-width:92%;background:var(--surface-2,#f6f0e7)}
+.admin-assistant-thread article p{white-space:pre-wrap;margin:.35rem 0;line-height:1.55}
+.admin-assistant-thread article small{display:block;opacity:.65;font-size:.75rem}
+.admin-assistant-user{justify-self:end;background:#eee5d8!important}
+.admin-assistant-answer{justify-self:start}
+.admin-assistant-form{display:flex;gap:.6rem;align-items:center}
+.admin-assistant-form input{min-width:0;flex:1;border:1px solid var(--line,#d8cfc3);border-radius:12px;padding:.8rem 1rem;background:transparent;color:inherit;font:inherit}
+.admin-assistant-form button{white-space:nowrap}
+@media(max-width:600px){.admin-assistant-form{align-items:stretch}.admin-assistant-form button{padding-inline:.9rem}.admin-assistant-thread article{max-width:100%}}
