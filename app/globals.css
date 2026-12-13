@@ -471,3 +471,7 @@ button.accent:hover,.btn.accent:hover{background:#a94a32;border-color:#a94a32}
   .hero>div:first-child{padding:.4rem 0}
   h1.display{font-size:clamp(2.65rem,13vw,4rem)}
 }
+
+/* Keep the key destination labels together, especially My Coffee on narrow screens. */
+nav .links a[href="/matches"],
+nav .links a[href="/invite"]{white-space:nowrap}
