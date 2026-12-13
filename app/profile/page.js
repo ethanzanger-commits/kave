@@ -90,7 +90,7 @@ export default async function Profile() {
     <main>
       <Nav minimal={miss.length > 0} />
       <div className="who" style={{ margin: "1rem 0" }}>
-        {u?.image ? <img src={u?.image} alt="" width="56" height="56" referrerPolicy="no-referrer" /> : <div className="avatar">{(s.user.name || "?")[0]}</div>}
+        {u?.image ? <img src={`/api/photo/${id}`} alt="" width="56" height="56" loading="eager" decoding="async" /> : <div className="avatar">{(s.user.name || "?")[0]}</div>}
         <div><h1 style={{ margin: 0 }}>{s.user.name || "Welcome"}</h1>
           {linked && <span className="badge" style={{ marginLeft: 0 }}>Connected with LinkedIn</span>}</div>
       </div>
@@ -104,7 +104,7 @@ export default async function Profile() {
       <div className="card"><small>Your next step</small><h2>{step[0]}</h2><p>{step[1]}</p>{step[2] && <a className="chip" href={step[2]}>Let's go</a>}</div>
       {!miss.length && <Impact id={id} code={p?.refCode} />}
       <div id="more" />
-      <ProfileForm image={u?.image || ""} initial={{ ...(p || {}), updatedAt: undefined, userId: undefined, name: u?.name || "" }} />
+      <ProfileForm image={u?.image ? `/api/photo/${id}` : ""} initial={{ ...(p || {}), updatedAt: undefined, userId: undefined, name: u?.name || "" }} />
       <div className="row">
         {linked && <form action={disconnectLinkedIn}><button>Disconnect LinkedIn</button></form>}
         <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}><button>Sign out</button></form>
