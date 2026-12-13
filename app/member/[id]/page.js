@@ -48,7 +48,7 @@ export default async function Member({ params }) {
       <Nav />
       <article className="profile split">
         <div className="photo">
-          {u.image ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" className="portrait" /> : <div className="avatar">{name[0]}</div>}
+          {u.image ? <img src={`/api/photo/${id}`} alt={`Photo of ${name}`} loading="eager" decoding="async" className="portrait" /> : <div className="avatar">{name[0]}</div>}
           {other && <div className={"side-card" + (fresh ? " desk" : "")}>{askBox}</div>}
         </div>
         <div className="body">
