@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { schedule, blockUser, checkIn, sendThanks, respond, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
 import BookForm from "../BookForm";
 import MsgForm from "../MsgForm";
+import MessageDetails from "../MessageDetails";
 import { IL } from "../Icons";
 import { starters } from "@/lib/match";
 import { cafePins } from "@/lib/cafes";
@@ -112,10 +113,11 @@ export default async function Matches() {
         </>}
         {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} cafes={near} schedule={schedule} hood={place} center={pins.center} pins={pins.pins} />}
         {m.met == null && <>
-          <details open={lastTheirs}><summary>Messages{thread.length > 0 ? ` (${thread.length})` : ""}</summary>
+          <MessageDetails id={m.id} count={thread.length}><summary>Messages{thread.length > 0 ? ` (${thread.length})` : ""}</summary>
             <div className="thread">{thread.map((x) => <p key={x.id} className={x.fromId === me ? "" : "theirs"}><b>{x.fromId === me ? "You" : oname}:</b> {x.text}</p>)}</div>
+            <p className="meta">Keep the coordination here on Kave. If plans change, message each other here so the details stay with your coffee.</p>
             <MsgForm id={m.id} />
-          </details>
+          </MessageDetails>
           <details><summary>Topics to get you talking</summary><ul>{starters(mine, o.p).map((q) => <li key={q}>{q}</li>)}</ul></details>
         </>}
         <div className="tools"><form action={blockUser.bind(null, o.p.userId, "block")}><button className="linkbtn">Block</button></form><form action={blockUser.bind(null, o.p.userId, "report")}><button className="linkbtn">Report</button></form></div>
