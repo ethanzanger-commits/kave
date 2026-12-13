@@ -5,6 +5,7 @@ import { profiles } from "@/schema";
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import AdminNav from "./AdminNav";
+import AdminAssistant from "./AdminAssistant";
 import { client } from "@/db";
 import { memberCount, accountCount } from "@/lib/members";
 import { communityStats } from "@/lib/community";
@@ -84,6 +85,7 @@ export default async function Admin() {
           <a className="admin-action" href="/admin/stories"><span className="admin-action-icon">✳</span><span><b>Coffee stories</b><small>Review member stories and spotlights that can help Kave grow.</small></span><span aria-hidden="true">→</span></a>
         </div>
       </section>
+      <AdminAssistant />
       <section className="admin-section">
         <div className="section-h"><h2>Activation</h2><small>Last 7 days</small></div>
         <div className="admin-metrics admin-metrics-compact">
