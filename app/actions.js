@@ -293,16 +293,23 @@ export async function sendMessage(fd) {
   } catch (e) { console.error("[message] send failed", e?.message); return { ok: false, error: "Couldn't send. Try again." }; }
 }
 export async function markMessagesRead(matchId) {
-  const s = await auth(); if (!s?.user?.id || !matchId) return;
+  const s = await auth();
+  if (!s?.user?.id || !matchId) return { ok: false };
   const id = String(matchId);
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
-  await db.update(messages).set({ readAt: new Date() }).where(and(
-    eq(messages.matchId, id), ne(messages.fromId, s.user.id), isNull(messages.readAt)
-  ));
-  revalidatePath("/inbox");
-  revalidatePath(`/inbox/${id}`);
-  revalidatePath("/matches");
+  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false };
+  try {
+    await db.update(messages).set({ readAt: new Date() }).where(and(
+      eq(messages.matchId, id), ne(messages.fromId, s.user.id), isNull(messages.readAt)
+    ));
+    revalidatePath("/inbox");
+    revalidatePath(`/inbox/${id}`);
+    revalidatePath("/matches");
+    return { ok: true };
+  } catch (e) {
+    console.error("[inbox] mark read failed", e?.message);
+    return { ok: false };
+  }
 }
 export async function toggleFree() {
   const s = await auth(); if (!s) return;
