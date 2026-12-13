@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import JSZip from "jszip";
-import { requireAdmin } from "@/lib/admin";
+import { auth } from "@/auth";
+import { isAdmin } from "@/lib/isAdmin";
 import { client } from "@/db";
 import { weekly, channels, clicksBySource, referrers, retention } from "@/lib/growth";
 import { sharingReport } from "@/lib/growthLoop";
@@ -33,7 +34,8 @@ const pct = (a, b) => b ? Math.round((Number(a) / Number(b)) * 100) : 0;
 
 export async function GET(request) {
   try {
-    await requireAdmin();
+    const session = await auth();
+    if (!session?.user?.email || !isAdmin(session.user.email)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const report = new URL(request.url).searchParams.get("report") || "analytics";
     const sheets = [];
     if (report === "analytics") {
