@@ -19,6 +19,9 @@ export async function GET(req) {
   return new ImageResponse((
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#f5f0e4", color: "#101b33", fontFamily: "Instrument Sans", position: "relative" }}>
       <div style={{ position: "absolute", right: -140, bottom: -180, width: 520, height: 520, borderRadius: 260, background: "#fbe5d3", display: "flex" }} />
+      <div style={{ position: "absolute", right: 78, top: 90, width: 360, height: 360, display: "flex", borderRadius: 26, overflow: "hidden", border: "10px solid #fffdf7" }}>
+        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85&fit=crop" alt="Coffee in a sunlit café" width="360" height="360" style={{ width: "360px", height: "360px", objectFit: "cover" }} />
+      </div>
       <div style={{ display: "flex", fontSize: 46, fontFamily: "Young Serif" }}>kave{dot}</div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 92, lineHeight: 1.08, fontFamily: "Young Serif", maxWidth: 940 }}>{head}</div>
