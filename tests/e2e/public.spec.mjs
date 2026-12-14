@@ -24,8 +24,8 @@ test("public legal and help pages do not return server errors", async ({ page })
   }
 });
 
-test("mobile landing and login layouts do not overflow horizontally", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Mobile viewport check");
+test("mobile landing and login layouts do not overflow horizontally", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-chromium", "Mobile viewport check");
   for (const path of ["/", "/login"]) {
     await page.goto(path);
     const dimensions = await page.evaluate(() => ({
