@@ -12,10 +12,8 @@ export default async function Image({ params }) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#f5f0e4", color: "#101b33", position: "relative", fontFamily: "Instrument Sans" }}>
         <div style={{ position: "absolute", right: -120, bottom: -170, width: 520, height: 520, borderRadius: 260, background: "#fbe5d3", display: "flex" }} />
-        <div style={{ position: "absolute", right: 90, top: 70, display: "flex" }}>
-          <svg width="220" height="220" viewBox="0 0 24 24" fill="none" stroke="#101b33" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" /><path d="M16 11h2a2 2 0 0 1 0 4h-2" /><path d="M8 3v2M12 3v2" />
-          </svg>
+        <div style={{ position: "absolute", right: 80, top: 85, width: 390, height: 390, display: "flex", borderRadius: 28, overflow: "hidden", border: "12px solid #fffaf2", boxShadow: "0 18px 48px rgba(16,27,51,.16)" }}>
+          <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85&fit=crop" alt="Coffee in a sunlit café" width="390" height="390" style={{ width: "390px", height: "390px", objectFit: "cover" }} />
         </div>
         <div style={{ display: "flex", fontSize: 44, fontWeight: 400, fontFamily: "Young Serif" }}>kave{dot}</div>
         <div style={{ display: "flex", fontSize: 100, fontWeight: 400, fontFamily: "Young Serif", lineHeight: 1.05, marginTop: 30 }}>Let's grab coffee</div>
