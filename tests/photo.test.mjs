@@ -71,9 +71,7 @@ test("rejects dimensions above the one-million-pixel limit", async () => {
   await assert.rejects(validatePhotoDataUrl(dataUrl(await jpeg(1001, 1000))), /corrupt or unsupported/i);
 });
 
-test("keeps external provider image URLs compatible with the homepage response", () => {
-  const url = "https://images.example.com/provider-photo.jpg";
-  const response = photoResponse(url);
-  assert.equal(response.status, 302);
-  assert.equal(response.headers.get("location"), url);
+test("rejects external photo hosts outside the explicit provider allowlist", async () => {
+  const response = await photoResponse("https://images.example.com/provider-photo.jpg");
+  assert.equal(response.status, 415);
 });
