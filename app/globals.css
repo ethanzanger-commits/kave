@@ -532,3 +532,34 @@ nav .links a[href="/invite"]{white-space:nowrap}
 .admin-assistant-form input{min-width:0;flex:1;border:1px solid var(--line,#d8cfc3);border-radius:12px;padding:.8rem 1rem;background:transparent;color:inherit;font:inherit}
 .admin-assistant-form button{white-space:nowrap}
 @media(max-width:600px){.admin-assistant-form{align-items:stretch}.admin-assistant-form button{padding-inline:.9rem}.admin-assistant-thread article{max-width:100%}}
+
+
+/* Kave 3.0 auth screens: prevent long copy and controls from colliding on narrow viewports. */
+.authpage{
+  width:min(100% - 2rem, 28rem);
+  max-width:28rem;
+  min-width:0;
+  margin-inline:auto;
+  padding:clamp(1.25rem,5vw,2.5rem) 0 calc(5rem + var(--safe-b,0px));
+  overflow-wrap:anywhere;
+}
+.authpage>.logo{display:block;margin:0 0 1.75rem;line-height:1}
+.authpage h1{
+  max-width:100%;
+  margin:.5rem 0 .85rem;
+  font-size:clamp(1.9rem,7vw,2.5rem);
+  line-height:1.12;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.authpage>.lead{max-width:100%;margin:0 0 1.5rem;line-height:1.55}
+.authpage .auth,.authpage form{min-width:0;width:100%}
+.authpage .auth label,.authpage form label{display:block;margin:.85rem 0 .35rem}
+.authpage input,.authpage textarea,.authpage select{max-width:100%;min-width:0}
+.authpage button,.authpage .btn{width:100%;max-width:100%;white-space:normal;line-height:1.3;padding:.8rem 1rem}
+.authpage .hint,.authpage .alert{max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+.authpage .or{margin:1.25rem 0}
+@media(max-width:420px){
+  .authpage{width:calc(100% - 2rem);padding-top:1rem}
+  .authpage h1{font-size:clamp(1.8rem,8vw,2.2rem)}
+}
