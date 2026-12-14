@@ -1,6 +1,9 @@
 name: Preview E2E and performance
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - kave-3-testing
   schedule:
     - cron: "17 5 * * 1-5"
 permissions:
@@ -8,10 +11,10 @@ permissions:
 jobs:
   browser-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       CI: "true"
-      KAVE_E2E_BASE_URL: ${{ secrets.KAVE_E2E_BASE_URL || 'https://kave-git-kave-3-member-redesign-ezs-treet-industries.vercel.app' }}
+      KAVE_E2E_BASE_URL: ${{ secrets.KAVE_E2E_BASE_URL || 'https://kave-git-kave-3-testing-ezs-treet-industries.vercel.app' }}
       KAVE_E2E_STORAGE_STATE: ${{ secrets.KAVE_E2E_STORAGE_STATE }}
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +26,18 @@ jobs:
       - run: npm install --no-save --package-lock=false @playwright/test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Wait for the matching Vercel Preview
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail "$KAVE_E2E_BASE_URL" --output /dev/null; then
+              echo "Preview is responding."
+              exit 0
+            fi
+            echo "Preview is not ready yet (attempt $attempt/30)."
+            sleep 10
+          done
+          echo "Preview did not become available within five minutes."
+          exit 1
       - name: Prepare optional authenticated test session
         if: env.KAVE_E2E_STORAGE_STATE != ''
         run: |
