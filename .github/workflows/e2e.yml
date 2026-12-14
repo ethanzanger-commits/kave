@@ -1,0 +1,41 @@
+name: Preview E2E and performance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1-5"
+permissions:
+  contents: read
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      KAVE_E2E_BASE_URL: ${{ secrets.KAVE_E2E_BASE_URL || 'https://kave-git-kave-3-member-redesign-ezs-treet-industries.vercel.app' }}
+      KAVE_E2E_STORAGE_STATE: ${{ secrets.KAVE_E2E_STORAGE_STATE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Prepare optional authenticated test session
+        if: env.KAVE_E2E_STORAGE_STATE != ''
+        run: |
+          mkdir -p tests/e2e/.auth
+          printf '%s' "$KAVE_E2E_STORAGE_STATE" | base64 --decode > tests/e2e/.auth/member.json
+      - name: Run browser, mobile and performance checks
+        run: npx playwright test
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kave-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
