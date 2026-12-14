@@ -1,10 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
-const baseURL = process.env.KAVE_E2E_BASE_URL || "https://kave-git-kave-3-member-redesign-ezs-treet-industries.vercel.app";
+const baseURL = process.env.KAVE_E2E_BASE_URL || "https://kave-git-kave-3-testing-ezs-treet-industries.vercel.app";
 const host = new URL(baseURL).hostname;
 if (!(host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app"))) {
   throw new Error("E2E tests may only target localhost or a Vercel Preview URL. Production domains are blocked.");
 }
+
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -18,6 +20,7 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   use: {
     baseURL,
+    extraHTTPHeaders: bypass ? { "x-vercel-protection-bypass": bypass } : {},
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
