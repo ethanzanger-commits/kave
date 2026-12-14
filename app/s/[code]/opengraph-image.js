@@ -16,8 +16,8 @@ export default async function Image({ params }) {
           <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85&fit=crop" alt="Coffee in a sunlit café" width="390" height="390" style={{ width: "390px", height: "390px", objectFit: "cover" }} />
         </div>
         <div style={{ display: "flex", fontSize: 44, fontWeight: 400, fontFamily: "Young Serif" }}>kave{dot}</div>
-        <div style={{ display: "flex", fontSize: 100, fontWeight: 400, fontFamily: "Young Serif", lineHeight: 1.05, marginTop: 30 }}>Let's grab coffee</div>
-        <div style={{ display: "flex", fontSize: 100, fontWeight: 400, fontFamily: "Young Serif", lineHeight: 1.05 }}>on kave{dot}</div>
+        <div style={{ display: "flex", fontSize: 76, fontWeight: 400, fontFamily: "Young Serif", lineHeight: 1.05, maxWidth: 690, marginTop: 30 }}>Let's grab coffee</div>
+        <div style={{ display: "flex", fontSize: 76, fontWeight: 400, fontFamily: "Young Serif", lineHeight: 1.05, maxWidth: 690 }}>on kave{dot}</div>
         <div style={{ display: "flex", fontSize: 38, marginTop: 40, color: "#58617a" }}>{sub}</div>
         <div style={{ display: "flex", marginTop: 30, background: "#fbe5d3", borderRadius: 999, padding: "14px 30px", fontSize: 32, alignSelf: "flex-start" }}>Coffee with people worth knowing · across Israel</div>
       </div>
