@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { isAdmin } from "@/lib/isAdmin";
 import { client } from "@/db";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 async function admin() { const s = await auth(); if (!s || !isAdmin(s.user.email)) throw new Error("Admin only"); }
 export async function createCircle(fd) {
   await admin();
@@ -52,4 +53,57 @@ export async function reviewStory(fd) {
     await client`update story set status = 'published', "publishedAt" = now(), "postUrl" = ${/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(u) ? u.slice(0, 300) : null} where id = ${id} and status in ('approved', 'published')`;
   }
   revalidatePath("/admin/stories");
+}
+
+ 
+// Community announcements are delivered in-app only; this action never sends email.
+export async function createBroadcast(fd) {
+ const s=await auth();
+ if(!s || !isAdmin(s.user.email)) throw new Error("Admin only");
+ const title=String(fd.get("title")||"").trim().slice(0,100);
+ const body=String(fd.get("body")||"").trim().slice(0,2000);
+ const audience=String(fd.get("audience")||"all");
+ const filterValue=String(fd.get("filterValue")||"").trim().slice(0,80);
+ if(fd.get("confirm")!=="yes"||!title||!body||!["all","incomplete","city","industry"].includes(audience))return;
+ if((audience==="city"||audience==="industry")&&!filterValue)return;
+ const [message]=await client`insert into community_message (title,body,audience,filter_value,created_by) values (${title},${body},${audience},${filterValue||null},${s.user.id}) returning id`;
+ if(!message?.id)throw new Error("Could not create community message");
+ if(audience==="all"){
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false on conflict do nothing`;
+ }else if(audience==="incomplete"){
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},u.id from "user" u left join profile p on p."userId"=u.id where coalesce(p."isDemo",false)=false and p."ageOk" is distinct from true and u.id<>${s.user.id} on conflict do nothing`;
+ }else if(audience==="city"){
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false and lower(coalesce(p.city,''))=lower(${filterValue}) on conflict do nothing`;
+ }else{
+  await client`insert into community_message_recipient (message_id,user_id) select ${message.id},p."userId" from profile p where p."ageOk"=true and coalesce(p."isDemo",false)=false and lower(coalesce(p.industry,''))=lower(${filterValue}) on conflict do nothing`;
+ }
+ revalidatePath("/admin/broadcasts");
+}
+
+ 
+// Send a private, in-app note to one real member. This never sends email.
+export async function sendDirectMessage(fd) {
+  const s = await auth();
+  if (!s || !isAdmin(s.user.email)) throw new Error("Admin only");
+  const userId = String(fd.get("userId") || "").trim().slice(0, 80);
+  const title = String(fd.get("title") || "").trim().slice(0, 100);
+  const body = String(fd.get("body") || "").trim().slice(0, 2000);
+  if (fd.get("confirm") !== "yes" || !userId || !title || !body) throw new Error("Complete the message and confirm the recipient.");
+  const rows = await client`with target as (
+      select id from real_account where id = ${userId} and id <> ${s.user.id}
+    ), new_message as (
+      insert into community_message (title, body, audience, filter_value, created_by)
+      select ${title}, ${body}, 'member', target.id, ${s.user.id} from target
+      returning id
+    )
+    insert into community_message_recipient (message_id, user_id)
+    select new_message.id, target.id from new_message cross join target
+    on conflict do nothing
+    returning message_id`;
+  if (!rows.length) throw new Error("That member could not be found. Refresh the People page and try again.");
+  revalidatePath("/admin/people");
+  revalidatePath("/admin/broadcasts");
+  revalidatePath("/updates");
+  revalidatePath(`/admin/message/${userId}`);
+  redirect(`/admin/message/${userId}?sent=1`);
 }

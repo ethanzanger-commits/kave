@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import AuthForm from "./AuthForm";
+import SafePhoto from "./SafePhoto";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { db, client } from "@/db";
@@ -37,7 +38,7 @@ export default async function Home() {
           </div>
         </div>
       </div>
-      {faces.length >= 3 && <section aria-label="Members"><h2>People on Kave</h2><ul className="members-strip">{faces.slice(0, 4).map((f) => <li key={f.id}><div className="photo-frame"><img src={"/api/photo/" + f.id} alt="" width="240" height="300" loading="lazy" /></div><b>{short(f.name, f.email)}</b><small>{f.headline}</small></li>)}</ul></section>}
+      {faces.length >= 3 && <section aria-label="Members"><h2>People on Kave</h2><ul className="members-strip">{faces.slice(0, 4).map((f) => <li key={f.id}><div className="photo-frame"><SafePhoto src={"/api/photo/" + f.id} name={short(f.name, f.email)} width={240} height={300} /></div><b>{short(f.name, f.email)}</b><small>{f.headline}</small></li>)}</ul></section>}
       <section id="how"><h2>How it works</h2>
         <ol className="steps2">
           <li><span><b>Tell us a little about you.</b> Name, photo, city and a headline. About a minute. Add the rest whenever you like.</span></li>

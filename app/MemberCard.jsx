@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { swipe } from "./actions";
 import { cityOf } from "@/lib/place";
 import { short, isNewProfile } from "@/lib/leaders";
@@ -5,9 +8,11 @@ import Flair from "./Flair";
 // Shared member card for Discover and People. Whole card opens the profile; the button is the one action.
 // `reason` is a single real line (from reasons() or canHelp), never invented.
 export function Photo({ u, name, size }) {
-  return u.image
-    ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" {...(size ? { width: size, height: size } : {})} />
-    : <div className="avatar" aria-hidden="true">{(name || "?")[0]}</div>;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [u.image]);
+  return u.image && !failed
+    ? <img src={u.image} alt={`Photo of ${name}`} referrerPolicy="no-referrer" onError={() => setFailed(true)} {...(size ? { width: size, height: size } : {})} />
+    : <div className="avatar" aria-label={`No photo available for ${name}`}>{(name || "?")[0]}</div>;
 }
 export default function MemberCard({ r, reason, win = {}, children, cta = "Ask for a coffee" }) {
   const name = short(r.u.name, r.u.email);
