@@ -24,8 +24,8 @@ export async function GET(req) {
       </div>
       <div style={{ display: "flex", fontSize: 46, fontFamily: "Young Serif" }}>kave{dot}</div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontSize: 92, lineHeight: 1.08, fontFamily: "Young Serif", maxWidth: 940 }}>{head}</div>
-        <div style={{ display: "flex", fontSize: 38, marginTop: 28, color: "#58617a" }}>{sub}</div>
+        <div style={{ display: "flex", fontSize: 72, lineHeight: 1.08, fontFamily: "Young Serif", maxWidth: 650 }}>{head}</div>
+        <div style={{ display: "flex", fontSize: 30, marginTop: 24, color: "#58617a", maxWidth: 650 }}>{sub}</div>
       </div>
       <div style={{ display: "flex", fontSize: 32, fontWeight: 600 }}>{r ? `${r.first}${r.headline ? " · " + r.headline : ""}` : "Kave · across Israel"}</div>
     </div>
