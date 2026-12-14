@@ -11,8 +11,8 @@ export default function Image() {
         <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85&fit=crop" alt="Coffee in a sunlit café" width="390" height="390" style={{ width: "390px", height: "390px", objectFit: "cover" }} />
       </div>
       <div style={{ display: "flex", fontSize: 54, fontWeight: 800 }}>kave{dot}</div>
-      <div style={{ display: "flex", fontSize: 88, fontWeight: 800, lineHeight: 1.05, marginTop: 30 }}>Meet someone worth</div>
-      <div style={{ display: "flex", fontSize: 88, fontWeight: 800, lineHeight: 1.05 }}>knowing, over coffee{dot}</div>
-      <div style={{ display: "flex", fontSize: 38, marginTop: 40, color: "#58617a" }}>Professionals across Israel</div>
+      <div style={{ display: "flex", fontSize: 68, fontWeight: 800, lineHeight: 1.05, maxWidth: 680, marginTop: 30 }}>Meet someone worth</div>
+      <div style={{ display: "flex", fontSize: 68, fontWeight: 800, lineHeight: 1.05, maxWidth: 680 }}>knowing, over coffee{dot}</div>
+      <div style={{ display: "flex", fontSize: 30, marginTop: 32, color: "#58617a", maxWidth: 680 }}>Professionals across Israel</div>
     </div>), size);
 }
