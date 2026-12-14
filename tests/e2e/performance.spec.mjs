@@ -14,7 +14,7 @@ test("homepage meets basic navigation and transfer budgets", async ({ page }, te
   const response = await page.goto("/", { waitUntil: "domcontentloaded" });
   const domContentLoadedMs = Date.now() - started;
   expect(response?.status()).toBeLessThan(400);
-  await expect(page.locator("main h1")).toBeVisible();
+  await expect(page.locator("main h1")).toContainText("Good people");
 
   const metrics = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0];
