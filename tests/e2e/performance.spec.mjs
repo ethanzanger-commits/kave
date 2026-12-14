@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("homepage meets basic navigation and transfer budgets", async ({ page }) => {
+test("homepage meets basic navigation and transfer budgets", async ({ page }, testInfo) => {
+  const baseURL = testInfo.project.use.baseURL || process.env.KAVE_E2E_BASE_URL || "https://kave-git-kave-3-member-redesign-ezs-treet-industries.vercel.app";
+  const origin = new URL(baseURL).origin;
   const failedSameOrigin = [];
   page.on("requestfailed", (request) => {
-    if (request.url().startsWith(new URL(page.context()._options.baseURL || "http://localhost").origin)) {
+    if (new URL(request.url()).origin === origin) {
       failedSameOrigin.push({ url: request.url(), error: request.failure()?.errorText });
     }
   });
