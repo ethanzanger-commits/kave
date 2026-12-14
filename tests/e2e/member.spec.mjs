@@ -31,13 +31,11 @@ test.describe("authenticated member journey", () => {
     const empty = page.getByRole("heading", { name: /a little quiet in here/i });
     const list = page.locator(".inbox-list");
     await expect(empty.or(list)).toBeVisible();
-    if (await list.isVisible()) {
-      await expect(list.locator("a.inbox-row").first()).toBeVisible();
-    }
+    if (await list.isVisible()) await expect(list.locator("a.inbox-row").first()).toBeVisible();
   });
 
-  test("authenticated pages fit the mobile viewport", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "Mobile viewport check");
+  test("authenticated pages fit the mobile viewport", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-chromium", "Mobile viewport check");
     for (const path of ["/profile", "/discover", "/matches", "/inbox"]) {
       await page.goto(path);
       const dimensions = await page.evaluate(() => ({
