@@ -16,6 +16,7 @@ jobs:
       CI: "true"
       KAVE_E2E_BASE_URL: ${{ secrets.KAVE_E2E_BASE_URL || 'https://kave-git-kave-3-testing-ezs-treet-industries.vercel.app' }}
       KAVE_E2E_STORAGE_STATE: ${{ secrets.KAVE_E2E_STORAGE_STATE }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +30,7 @@ jobs:
       - name: Wait for the matching Vercel Preview
         run: |
           for attempt in $(seq 1 30); do
-            if curl --silent --show-error --fail "$KAVE_E2E_BASE_URL" --output /dev/null; then
+            if curl --silent --show-error --fail -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" "$KAVE_E2E_BASE_URL" --output /dev/null; then
               echo "Preview is responding."
               exit 0
             fi
