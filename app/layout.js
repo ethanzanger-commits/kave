@@ -1,6 +1,6 @@
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-export const metadata = { metadataBase: new URL(process.env.APP_URL || "https://www.kavechats.com"), icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" }, title: "Kave: meet someone worth knowing, over coffee", description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.", openGraph: { title: "Kave: meet someone worth knowing, over coffee", description: "Professionals across Israel, one good coffee at a time.", type: "website" } };
+export const metadata = { metadataBase: new URL(process.env.APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://www.kavechats.com")), icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" }, title: "Kave: meet someone worth knowing, over coffee", description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.", openGraph: { title: "Kave: meet someone worth knowing, over coffee", description: "Professionals across Israel, one good coffee at a time.", type: "website" } };
 export const viewport = { themeColor: "#f7f1e6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 export default function Layout({ children }) {
   return (
