@@ -19,10 +19,18 @@ export async function GET(req) {
   return new ImageResponse((
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#f5f0e4", color: "#101b33", fontFamily: "Instrument Sans", position: "relative" }}>
       <div style={{ position: "absolute", right: -140, bottom: -180, width: 520, height: 520, borderRadius: 260, background: "#fbe5d3", display: "flex" }} />
-      <div style={{ position: "absolute", right: 78, top: 90, width: 360, height: 360, display: "flex", borderRadius: 26, overflow: "hidden", border: "10px solid #fffdf7" }}>
-        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&q=85&fit=crop" alt="Coffee in a sunlit café" width="360" height="360" style={{ width: "360px", height: "360px", objectFit: "cover" }} />
-      </div>
       <div style={{ display: "flex", fontSize: 46, fontFamily: "Young Serif" }}>kave{dot}</div>
+      <div style={{ position: "absolute", right: 82, top: 120, width: 330, height: 330, display: "flex", borderRadius: 28, overflow: "hidden", border: "10px solid #fffaf2", background: "#ead9c7" }}>
+        <svg width="310" height="310" viewBox="0 0 366 366">
+          <circle cx="183" cy="183" r="174" fill="#ead9c7" />
+          <path d="M145 83 C126 59 158 46 143 22 M193 83 C174 59 206 46 191 22 M241 83 C222 59 254 46 239 22" fill="none" stroke="#fffaf2" strokeWidth="9" strokeLinecap="round"/>
+          <path d="M91 142 H254 V222 C254 273 221 306 173 306 H172 C124 306 91 273 91 222 Z" fill="#fffaf2" stroke="#704936" strokeWidth="8"/>
+          <path d="M254 164 H276 C305 164 310 205 291 224 C282 233 269 236 254 236" fill="none" stroke="#704936" strokeWidth="13" strokeLinecap="round"/>
+          <ellipse cx="173" cy="145" rx="81" ry="18" fill="#75452f"/>
+          <path d="M128 144 C146 128 171 128 190 144 C207 159 224 157 237 143" fill="none" stroke="#d7a06b" strokeWidth="7" strokeLinecap="round"/>
+          <path d="M76 317 C126 338 222 338 276 317" fill="none" stroke="#704936" strokeWidth="9" strokeLinecap="round"/>
+        </svg>
+      </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 72, lineHeight: 1.08, fontFamily: "Young Serif", maxWidth: 650 }}>{head}</div>
         <div style={{ display: "flex", fontSize: 30, marginTop: 24, color: "#58617a", maxWidth: 650 }}>{sub}</div>
