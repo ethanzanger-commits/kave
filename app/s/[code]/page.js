@@ -5,7 +5,8 @@ export async function generateMetadata({ params }) {
   const r = await who(code);
   const title = `${r?.first || "A friend"} invited you to Kave`;
   const description = "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.";
-  const image = new URL(`/s/${encodeURIComponent(code)}/opengraph-image`, process.env.APP_URL || "https://www.kavechats.com").toString();
+  const base = process.env.APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://www.kavechats.com");
+  const image = new URL(`/s/${encodeURIComponent(code)}/opengraph-image`, base).toString();
   return {
     title,
     description,
