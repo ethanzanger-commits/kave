@@ -58,7 +58,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
       <p className="hint">They'll see your suggestion and can accept or decline.</p>
       <button className="primary" style={{ marginTop: ".8rem" }} disabled={pending}>{pending ? "Sending suggestion…" : "Suggest this coffee"}</button>
       {error && <p className="err" role="alert">{error}</p>}
-      {sent && <p className="meta" role="status">Your suggestion was sent.</p>
+      {sent && <p className="meta" role="status">Your suggestion was sent.</p>}
     </form>
   );
 }
