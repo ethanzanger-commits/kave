@@ -246,7 +246,7 @@ export async function respond(fd) {
   if (act === "accept") {
     if (m.proposedBy === s.user.id || !m.when) return { ok: false, error: "You can only accept the other person's proposal." };
     const changed = await db.update(matches).set({ status: "confirmed" })
-      .where(and(eq(matches.id, id), eq(matches.status, "proposed"), ne(matches.proposedBy, s.user.id)))
+      .where(and(eq(matches.id, id), eq(matches.status, "proposed"), eq(matches.proposedBy, other)))
       .returning({ id: matches.id });
     if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
     try {
@@ -258,7 +258,7 @@ export async function respond(fd) {
     }
   } else {
     const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, reminded: false })
-      .where(and(eq(matches.id, id), eq(matches.status, "proposed")))
+      .where(and(eq(matches.id, id), eq(matches.status, "proposed"), eq(matches.proposedBy, m.proposedBy)))
       .returning({ id: matches.id });
     if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
   }
