@@ -6,7 +6,7 @@ import { profiles, users, matches, thanks, messages, intros, swipes, blocks } fr
 import { eq, or, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { schedule, blockUser, checkIn, sendThanks, respond, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
+import { schedule, blockUser, checkIn, sendThanks, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
 import BookForm from "../BookForm";
 import RespondForm from "../RespondForm";
 import MsgForm from "../MsgForm";
