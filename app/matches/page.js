@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { schedule, blockUser, checkIn, sendThanks, respond, sendMessage, makeIntro, answerIntro, swipe, hideThanks } from "../actions";
 import BookForm from "../BookForm";
+import RespondForm from "../RespondForm";
 import MsgForm from "../MsgForm";
 import { IL } from "../Icons";
 import { starters } from "@/lib/match";
@@ -81,7 +82,7 @@ export default async function Matches() {
         <Steps at={m.met === true ? 5 : m.status === "proposed" ? 3 : booked(m) ? 4 : 2} />
         {next && <p className={"next" + (state === "action" ? " act" : "")}>{next}</p>}
         {m.status === "proposed" && <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place} · {m.proposedBy === me ? "You suggested this" : "They suggested this"}</p>
-          <form action={respond}><input type="hidden" name="id" value={m.id} /><div className="actions">{m.proposedBy !== me && <button name="a" value="accept" className="primary">Accept this time</button>}<button name="a" value="cancel">{m.proposedBy === me ? "Withdraw" : "Decline"}</button></div></form></div>}
+          <RespondForm id={m.id} canAccept={m.proposedBy !== me} proposedByMe={m.proposedBy === me} /></div>}
         {booked(m) && <>
           <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place}</p></div>
           <div className="ibs row-i">
