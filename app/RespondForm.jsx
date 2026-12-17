@@ -12,6 +12,10 @@ export default function RespondForm({ id, canAccept, proposedByMe }) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    // FormData(form) omits the clicked submit button. Include its name/value
+    // so the server action can distinguish Accept from Decline/Withdraw.
+    const submitter = e.nativeEvent?.submitter;
+    if (submitter?.name) data.set(submitter.name, submitter.value);
     const action = String(data.get("a") || "");
     setError("");
     setDone("");
