@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 const CafeMap = dynamic(() => import("./CafeMap"), { ssr: false });
 const pad = (n) => String(n).padStart(2, "0");
@@ -18,9 +19,30 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   const [when, setWhen] = useState("");
   const [map, setMap] = useState(false);
   const [quick, setQuick] = useState([]);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+  const router = useRouter();
+  function submit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    setError("");
+    setSent(false);
+    startTransition(async () => {
+      try {
+        await schedule(data);
+        setSent(true);
+        router.refresh();
+      } catch {
+        setError("We couldn't send your suggestion. Check the details and try again.");
+      }
+    });
+  }
   useEffect(() => setQuick(slots()), []);
   return (
-    <form action={schedule} className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
+    <form onSubmit={submit} className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
       <input type="hidden" name="id" value={id} />
       <h3 style={{ margin: ".4rem 0 .2rem" }}>1. Pick a public spot</h3>
       <p className="quick">{cafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
@@ -34,7 +56,9 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
       <label htmlFor={"when-" + id}>Date and time</label>
       <input id={"when-" + id} name="when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
       <p className="hint">They'll see your suggestion and can accept or decline.</p>
-      <button className="primary" style={{ marginTop: ".8rem" }}>Book coffee</button>
+      <button className="primary" style={{ marginTop: ".8rem" }} disabled={pending}>{pending ? "Sending suggestion…" : "Suggest this coffee"}</button>
+      {error && <p className="err" role="alert">{error}</p>}
+      {sent && <p className="meta" role="status">Your suggestion was sent.</p>}
     </form>
   );
 }
