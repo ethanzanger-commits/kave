@@ -563,3 +563,26 @@ nav .links a[href="/invite"]{white-space:nowrap}
   .authpage{width:calc(100% - 2rem);padding-top:1rem}
   .authpage h1{font-size:clamp(1.8rem,8vw,2.2rem)}
 }
+
+
+/* Mobile navigation: keep the complete navigation in the top bar and allow
+   the link row to scroll horizontally without trapping the page scroll. */
+@media (max-width:640px){
+  nav{position:sticky;top:0;justify-content:flex-start;gap:.35rem;min-width:0}
+  nav .brand{flex:0 0 auto;margin-right:.1rem}
+  nav .links{
+    position:static;flex:1 1 auto;min-width:0;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;margin:0;gap:.1rem;
+    background:transparent;border:0;padding:0;z-index:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none
+  }
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{flex:0 0 auto;min-height:42px;padding:.3rem .5rem;white-space:nowrap}
+  nav .more{flex:0 0 auto}
+  body:has(nav .links) .sticky{bottom:0}
+  body:has(nav .links) main{padding-bottom:6rem}
+}
+
+/* Keep the two coffee-section profile actions in one horizontal row. */
+.who .ibs{display:flex;flex:0 0 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:var(--s2);white-space:nowrap}
+.who .ibs .ib{flex:0 0 44px}
