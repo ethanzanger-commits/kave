@@ -13,7 +13,7 @@ export default async function NewMembers() {
         count(*) filter (where u."createdAt" >= now() - interval '7 days')::int as week,
         count(*) filter (where u."createdAt" >= now() - interval '30 days')::int as month,
         count(*) filter (where p."completedAt" is null)::int as incomplete,
-        count(*) filter (where nullif(u."referredBy", '') is not null)::int as referred
+        count(*) filter (where u."referredBy" is not null)::int as referred
         from "user" u left join profile p on p."userId" = u.id
         where coalesce(p."isDemo", false) = false`,
       client`select u.id, u.name, u.email, u."createdAt", u.source, u."referredBy", u."referralChannel",
