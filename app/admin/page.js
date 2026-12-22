@@ -81,6 +81,7 @@ export default async function Admin() {
         <div className="admin-actions-grid">
           <a className="admin-action" href="/admin/growth"><span className="admin-action-icon">↗</span><span><b>Onboarding and growth</b><small>{Math.max(0, accounts - members).toLocaleString("en-IL")} accounts haven't completed the basics. Review drop-off and follow up personally.</small></span><span aria-hidden="true">→</span></a>
           <a className="admin-action" href="/admin/broadcasts"><span className="admin-action-icon">✉</span><span><b>Community messages</b><small>Send a useful in-app update without an email blast. {recent.messages} messages sent this week.</small></span><span aria-hidden="true">→</span></a>
+          <a className="admin-action" href="/admin/new-members"><span className="admin-action-icon">＋</span><span><b>New members</b><small>Live registrations, daily signup digest, completion status and referral attribution.</small></span><span aria-hidden="true">→</span></a>
           <a className="admin-action" href="/admin/people"><span className="admin-action-icon">◎</span><span><b>Member directory</b><small>Review profiles, spot gaps, and understand who's joining the community.</small></span><span aria-hidden="true">→</span></a>
           <a className="admin-action" href="/admin/stories"><span className="admin-action-icon">✳</span><span><b>Coffee stories</b><small>Review member stories and spotlights that can help Kave grow.</small></span><span aria-hidden="true">→</span></a>
         </div>
