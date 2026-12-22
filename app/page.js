@@ -11,7 +11,7 @@ import { homeFaces } from "@/lib/social";
 import { short } from "@/lib/leaders";
 export default async function Home() {
   if ((await auth())?.user?.id) redirect("/discover");
-  const stats = await communityStats(client);
+  const stats = process.env.VERCEL_ENV === "preview" ? null : await communityStats(client);
   const faces = await homeFaces(client).catch(() => []);
   const ref = (await cookies()).get("ref")?.value; let from = null;
   if (ref) { const [r] = await db.select({ n: users.name }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(eq(profiles.refCode, ref)); from = r?.n?.split(" ")[0]; }
@@ -25,7 +25,7 @@ export default async function Home() {
           <p className="lead">Kave introduces you to professionals across Israel, and tells you why you two should meet. When you both say yes, you pick a café and go.</p>
           <AuthForm id="email" cta="Get started, it's free" tone="accent" />
           <p className="hint" style={{ marginTop: ".8rem" }}>Free for individual members. <a href="#how">See how it works</a></p>
-          {stats.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span></p>}
+          {stats?.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span></p>}
         </div>
         <div>
           <div className="intro-card" aria-label="Example introduction, illustrative">
