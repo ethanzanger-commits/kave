@@ -75,7 +75,7 @@ export default async function Profile() {
   }
   const miss = missing(p, u?.image);
   if (!p?.ageOk) await trackOnce(id, "profile_started");
-  const stats = await communityStats(client);
+  const stats = process.env.VERCEL_ENV === "preview" ? null : await communityStats(client);
   const win = await winnerMap(client);
   const more = depth(p), pct = strength(p);
   const sw = (await db.select().from(swipes).where(eq(swipes.from, id))).length;
@@ -99,7 +99,7 @@ export default async function Profile() {
       {(win[id] || []).length > 0 && <div className="card"><h2>Monthly winner</h2><p><Flair cats={win[id]} /></p><p style={{ margin: 0 }}>You won last month, so you have special flair and priority in search all month.</p></div>}
       {!/\S+\s+\S+/.test(u?.name || "") && <p className="why">Add your first and last name below so people see who you are.</p>}
       {process.env.VAPID_PUBLIC_KEY && <PushButton vapid={process.env.VAPID_PUBLIC_KEY} />}
-      <Milestone stats={stats} />
+      {stats && <Milestone stats={stats} />}
       {!miss.length && more.length > 0 && <div className="card"><small>{pct}% complete</small><h2>Better introductions</h2><ul className="todo">{more.map((x) => <li key={x.k}>{x.label}</li>)}</ul><a className="chip" href="#more"><Icon n="user" /> Add</a></div>}
       <div className="card"><small>Your next step</small><h2>{step[0]}</h2><p>{step[1]}</p>{step[2] && <a className="chip" href={step[2]}>Let's go</a>}</div>
       {!miss.length && <Impact id={id} code={p?.refCode} />}
