@@ -28,14 +28,14 @@ export default async function Home() {
           {stats?.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span></p>}
         </div>
         <div>
-          <div className="intro-card" aria-label="Example introduction, illustrative">
-            <div className="head"><div className="mono" aria-hidden="true">N</div><div><h2 style={{ margin: 0 }}>Noa K.</h2><p className="role" style={{ margin: 0 }}>Product designer at a Tel Aviv startup</p></div></div>
-            <div className="body">
-              <section className="reasons"><h3>Why you two should meet</h3><dl><div><dt>You both work in product design</dt><dd>And she's hiring her first engineer, which you can help with.</dd></div><div><dt>You could learn from each other</dt><dd>You: hiring. Her: design systems.</dd></div></dl></section>
-              <span className="fakebtn" aria-hidden="true">I'd like to meet</span>
-            </div>
-            <p className="note">Example introduction, illustrative. Not a real member.</p>
-          </div>
+          {faces.length > 0 ? <section className="home-people" aria-label="Real Kave members">
+            <h2>Good conversations start here.</h2>
+            <p className="meta">A few of the professionals already on Kave.</p>
+            <ul className="members-strip">{faces.slice(0, 4).map((f) => <li key={f.id}><div className="photo-frame"><SafePhoto src={"/api/photo/" + f.id} name={short(f.name, f.email)} width={240} height={300} /></div><b>{short(f.name, f.email)}</b><small>{f.headline}</small></li>)}</ul>
+          </section> : <section className="intro-card" aria-label="Meet professionals across Israel">
+            <div className="head"><div className="mono" aria-hidden="true">K</div><div><h2 style={{ margin: 0 }}>Your next good conversation</h2><p className="role" style={{ margin: 0 }}>Starts with a real introduction.</p></div></div>
+            <div className="body"><section className="reasons"><h3>People. Ideas. Coffee.</h3><dl><div><dt>Find people worth knowing</dt><dd>Meet professionals across Israel, beyond your usual circle.</dd></div><div><dt>See why you should meet</dt><dd>Every introduction gives you a reason to start talking.</dd></div></dl></section></div>
+          </section>}
         </div>
       </div>
       {faces.length >= 3 && <section aria-label="Members"><h2>People on Kave</h2><ul className="members-strip">{faces.slice(0, 4).map((f) => <li key={f.id}><div className="photo-frame"><SafePhoto src={"/api/photo/" + f.id} name={short(f.name, f.email)} width={240} height={300} /></div><b>{short(f.name, f.email)}</b><small>{f.headline}</small></li>)}</ul></section>}
