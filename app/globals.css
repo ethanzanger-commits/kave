@@ -368,7 +368,7 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 .next .ico{margin-right:var(--s1)}
 
 /* Kave 3.0 inbox */
-.inbox-head{display:flex;align-items:end;justify-content:space-between;gap:var(--s3);margin:var(--s5) 0 var(--s4)}
+.inbox-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3);margin:var(--s5) 0 var(--s4)}
 .inbox-head .title{margin:.2rem 0}.inbox-head .lede{margin:0;color:var(--muted)}
 .eyebrow{font-size:var(--t-xs);letter-spacing:.12em;color:var(--muted);font-weight:700;margin:0}
 .inbox-total{font-size:var(--t-xs);font-weight:700;color:var(--orange);white-space:nowrap}
@@ -402,3 +402,188 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 .conversation-compose{position:sticky;bottom:var(--nav-h);background:var(--paper);padding:var(--s2) 0 calc(var(--s2) + var(--safe-b));border-top:1px solid var(--line)}
 .conversation-compose .msg{margin:0}
 @media(max-width:640px){.inbox-head{align-items:flex-start}.inbox-row{padding:var(--s3) 0}.inbox-avatar{width:46px;height:46px}.conversation-compose{bottom:calc(var(--nav-h) + var(--safe-b))}}
+
+
+/* ---------- Kave 3.0 art direction: sun-washed Mediterranean café ---------- */
+:root{
+  --paper:#f7f1e6;
+  --surface:#fffaf2;
+  --ink:#30251f;
+  --ink-2:#49372e;
+  --muted:#78695d;
+  --line:#dfd2c0;
+  --line-soft:#ece2d4;
+  --line-strong:#bba993;
+  --orange:#c65b3d;
+  --orange-ink:#8d3f2d;
+  --tint:#f1dfcf;
+  --danger-bg:#f8e8e3;
+  --danger-line:#e6b9ac;
+  --danger-ink:#792d22;
+  --r:14px;
+  --pop:0 16px 42px rgba(48,37,31,.10);
+}
+body{background:var(--paper);color:var(--ink)}
+main.wide{max-width:72rem}
+h1,h2,h3,.logo{letter-spacing:-.025em}
+h1.display{font-size:clamp(2.8rem,6.2vw,5.6rem);line-height:.99;max-width:11ch;margin:1.4rem 0 1.2rem}
+.lead{color:#6d5d50;line-height:1.65;max-width:36rem}
+.logo,nav .brand{color:var(--ink)}
+.logo span{color:var(--orange)}
+.top{padding:.3rem 0 .9rem}
+.toplink{border-color:var(--line-strong);border-radius:999px;padding:.55rem 1.15rem}
+nav{background:rgba(247,241,230,.96);border-bottom-color:var(--line);backdrop-filter:saturate(120%)}
+nav .brand{font-size:1.55rem}
+nav .links a{border-radius:999px;padding:.45rem .9rem}
+nav .links a[aria-current=page]{background:var(--tint);box-shadow:none;border-radius:999px}
+button,.btn{border-radius:999px;border-color:var(--ink);padding:.7rem 1.25rem}
+button.primary,.btn.primary{background:var(--ink);border-color:var(--ink);color:#fffaf2}
+button.accent,.btn.accent{background:var(--orange);border-color:var(--orange);color:#fffaf2}
+button.accent:hover,.btn.accent:hover{background:#a94a32;border-color:#a94a32}
+.card,.side-card,.intro-card,.inbox-empty{border-radius:18px;border-color:var(--line);box-shadow:0 8px 28px rgba(48,37,31,.045)}
+.photo-frame{border-radius:16px;background:#d8c5ad}
+.photo-frame img,.profile .photo img,.portrait{border-radius:0}
+.avatar{background:#64715b;color:#fffaf2}
+.reasons,.why,.nudge{background:#f1e3d3;border-left-color:var(--orange);border-radius:12px}
+.intro-card{margin:1.5rem 0;background:var(--surface);border-radius:22px;box-shadow:0 20px 55px rgba(48,37,31,.10);transform:rotate(.4deg)}
+.intro-card .mono{background:#68745d;color:#fffaf2;border-radius:14px}
+.intro-card .note{background:#f4ecdf}
+.fakebtn{background:var(--orange);color:#fffaf2;border-radius:999px}
+.hero{gap:clamp(2rem,5vw,5rem)}
+.hero>div:first-child{padding:1.4rem 0}
+.proof{border-top-color:var(--line)}
+.pcard h3 a{text-decoration-color:transparent}
+.pcard h3 a:hover{text-decoration-color:var(--orange)}
+.pcard .reason{background:#f1e3d3}
+.pcard form button{border-radius:999px}
+.section-h{border-top-color:var(--line)}
+.sticky{background:var(--paper);border-top-color:var(--line)}
+.inbox-row:hover,.more div a:hover{background:#f1e3d3}
+.inbox-avatar{background:#e8d8c5;color:var(--ink)}
+.bubble-wrap.mine .bubble{background:var(--ink);color:#fffaf2}
+.bubble-wrap.theirs .bubble{background:#f1e3d3}
+@media(min-width:860px){
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(22rem,.85fr);align-items:center}
+  .hero>div:first-child{padding:2.8rem 0}
+}
+@media(max-width:640px){
+  nav .links a[aria-current=page]{box-shadow:inset 0 2px 0 var(--orange);background:transparent}
+  .hero>div:first-child{padding:.4rem 0}
+  h1.display{font-size:clamp(2.65rem,13vw,4rem)}
+}
+
+/* Keep the key destination labels together, especially My Coffee on narrow screens. */
+nav .links a[href="/matches"],
+nav .links a[href="/invite"]{white-space:nowrap}
+
+/* Kave 3.0 admin overview */
+.admin-home{padding-bottom:5rem}
+.admin-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;margin:2rem 0 1.5rem}
+.admin-heading .title{margin:.35rem 0}.admin-heading .lead{margin:0;font-size:1rem}
+.admin-heading>.btn{width:auto;white-space:nowrap;margin:0}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.25rem 0}
+.admin-metric{min-width:0;padding:1.1rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.admin-metric>span,.admin-metric>small{display:block;color:var(--muted);font-size:.82rem}
+.admin-metric>strong{display:block;margin:.35rem 0;font:400 clamp(1.7rem,3vw,2.4rem)/1.1 var(--font-display);color:var(--ink)}
+.admin-metric>small{line-height:1.4}
+.admin-milestone{margin:1.5rem 0;padding:1.4rem 1.5rem}
+.admin-milestone-top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+.admin-milestone h2{font:400 2rem/1.2 var(--font-display);margin:.25rem 0}
+.admin-milestone h2 span{color:var(--muted);font-size:1.2rem}
+.admin-milestone-top>strong{font:400 1.6rem var(--font-display);color:var(--orange)}
+.admin-milestone .bar{height:9px;background:var(--line-soft);margin:.9rem 0 .6rem}
+.admin-milestone .bar div{background:var(--orange);border-radius:99px}
+.admin-section{margin:2.25rem 0}
+.admin-section .section-h{margin-bottom:1rem}
+.admin-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.admin-action{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;align-items:start;gap:.8rem;padding:1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-decoration:none;transition:background .15s,border-color .15s}
+.admin-action:hover{background:#f1e3d3;border-color:var(--line-strong)}
+.admin-action>span:nth-child(2){min-width:0}
+.admin-action b,.admin-action small{display:block}
+.admin-action b{font-size:1rem;margin:.1rem 0 .3rem}
+.admin-action small{font-size:.86rem;line-height:1.5;color:var(--muted)}
+.admin-action>span:last-child{font-size:1.2rem;color:var(--orange);padding-top:.15rem}
+.admin-action-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--orange-ink);font-size:1.2rem}
+.admin-metrics-compact{grid-template-columns:repeat(2,minmax(0,1fr));max-width:42rem}
+.admin-footnote{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem}
+@media(max-width:760px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-heading{align-items:flex-start;flex-direction:column}.admin-heading>.btn{width:100%}}
+@media(max-width:560px){.admin-actions-grid{grid-template-columns:1fr}.admin-metrics{gap:.6rem}.admin-metric{padding:.9rem}.admin-metric>strong{font-size:1.8rem}.admin-milestone{padding:1rem}.admin-action{padding:1rem}}
+
+.admin-message-card{max-width:46rem}
+.admin-message-card>p{color:var(--muted)}
+.admin-message-form{margin-top:1.25rem}
+.admin-message-form button{max-width:18rem}
+.admin-message-form label.check{margin:1.25rem 0}
+
+
+/* Ask Kave — zero-cost, read-only admin insights */
+.admin-assistant{border:1px solid var(--line,#e7ded2);border-radius:18px;padding:clamp(1rem,2vw,1.5rem);background:var(--surface,#fffdf9)}
+.admin-assistant .section-h{align-items:center}
+.admin-assistant-suggestions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.admin-assistant-suggestions button{border:1px solid var(--line,#e7ded2);border-radius:999px;background:transparent;color:inherit;padding:.55rem .8rem;font:inherit;font-size:.86rem;cursor:pointer}
+.admin-assistant-suggestions button:disabled{opacity:.5;cursor:wait}
+.admin-assistant-thread{display:grid;gap:.65rem;max-height:390px;overflow:auto;margin:1rem 0}
+.admin-assistant-thread article{padding:.85rem 1rem;border-radius:14px;max-width:92%;background:var(--surface-2,#f6f0e7)}
+.admin-assistant-thread article p{white-space:pre-wrap;margin:.35rem 0;line-height:1.55}
+.admin-assistant-thread article small{display:block;opacity:.65;font-size:.75rem}
+.admin-assistant-user{justify-self:end;background:#eee5d8!important}
+.admin-assistant-answer{justify-self:start}
+.admin-assistant-form{display:flex;gap:.6rem;align-items:center}
+.admin-assistant-form input{min-width:0;flex:1;border:1px solid var(--line,#d8cfc3);border-radius:12px;padding:.8rem 1rem;background:transparent;color:inherit;font:inherit}
+.admin-assistant-form button{white-space:nowrap}
+@media(max-width:600px){.admin-assistant-form{align-items:stretch}.admin-assistant-form button{padding-inline:.9rem}.admin-assistant-thread article{max-width:100%}}
+
+
+/* Kave 3.0 auth screens: prevent long copy and controls from colliding on narrow viewports. */
+.authpage{
+  width:min(100% - 2rem, 28rem);
+  max-width:28rem;
+  min-width:0;
+  margin-inline:auto;
+  padding:clamp(1.25rem,5vw,2.5rem) 0 calc(5rem + var(--safe-b,0px));
+  overflow-wrap:anywhere;
+}
+.authpage>.logo{display:block;margin:0 0 1.75rem;line-height:1}
+.authpage h1{
+  max-width:100%;
+  margin:.5rem 0 .85rem;
+  font-size:clamp(1.9rem,7vw,2.5rem);
+  line-height:1.12;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.authpage>.lead{max-width:100%;margin:0 0 1.5rem;line-height:1.55}
+.authpage .auth,.authpage form{min-width:0;width:100%}
+.authpage .auth label,.authpage form label{display:block;margin:.85rem 0 .35rem}
+.authpage input,.authpage textarea,.authpage select{max-width:100%;min-width:0}
+.authpage button,.authpage .btn{width:100%;max-width:100%;white-space:normal;line-height:1.3;padding:.8rem 1rem}
+.authpage .hint,.authpage .alert{max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+.authpage .or{margin:1.25rem 0}
+@media(max-width:420px){
+  .authpage{width:calc(100% - 2rem);padding-top:1rem}
+  .authpage h1{font-size:clamp(1.8rem,8vw,2.2rem)}
+}
+
+
+/* Mobile navigation: keep the complete navigation in the top bar and allow
+   the link row to scroll horizontally without trapping the page scroll. */
+@media (max-width:640px){
+  nav{position:sticky;top:0;justify-content:flex-start;gap:.35rem;min-width:0;max-width:100%}
+  nav .brand{flex:0 0 auto;margin-right:.1rem}
+  nav .links{
+    position:static;flex:1 1 0;width:0;min-width:0;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;
+    margin:0;gap:.1rem;background:transparent;border:0;padding:0;z-index:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none
+  }
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{flex:0 0 auto;min-height:42px;padding:.3rem .5rem;white-space:nowrap}
+  nav .more{flex:0 0 auto}
+  nav .more summary{white-space:nowrap;padding-inline:.45rem}
+  body:has(nav .links) .sticky{bottom:0}
+  body:has(nav .links) main{padding-bottom:6rem}
+}
+
+/* Keep coffee/profile action icons in horizontal rows on narrow screens. */
+.who .ibs,.ibs.row-i{display:flex;flex:0 0 auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:var(--s2);white-space:nowrap}
+.who .ibs .ib,.ibs.row-i .ib{flex:0 0 44px}
