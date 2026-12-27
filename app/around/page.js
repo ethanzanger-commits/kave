@@ -16,9 +16,9 @@ export const metadata = { title: "People · Kave" };
 export default async function Around({ searchParams }) {
   const s = await auth(); if (!s?.user?.id) redirect("/"); const me = s.user.id;
   const q = (await searchParams) || {};
-  const city = q.city || "", industry = q.industry || "", skill = String(q.skill || "").trim().toLowerCase(), helpq = String(q.help || "").trim().toLowerCase();
+  const city = q.city || "", industry = q.industry || "", skill = String(q.skill || "").trim().toLowerCase(), helpq = String(q.help || "").trim().toLowerCase(), nameq = String(q.name || "").trim().toLowerCase();
   const freeOnly = q.free === "1";
-  const filtered = Boolean(city || industry || skill || helpq || freeOnly);
+  const filtered = Boolean(city || industry || skill || helpq || nameq || freeOnly);
   const [mine = {}] = await db.select().from(profiles).where(eq(profiles.userId, me));
   const [meU] = await db.select().from(users).where(eq(users.id, me));
   if (missing(mine, meU?.image).length) redirect("/profile");
@@ -29,7 +29,7 @@ export default async function Around({ searchParams }) {
   const win = await winnerMap(client);
   const cities = {}; rows.forEach((r) => { const c = cityOf(r.p) || "Elsewhere"; cities[c] = (cities[c] || 0) + 1; });
   const industries = [...new Set(rows.map((r) => r.p.industry).filter(Boolean))].sort();
-  const match = (r) => (!city || cityOf(r.p) === city) && (!industry || r.p.industry === industry)
+  const match = (r) => (!city || cityOf(r.p) === city) && (!industry || r.p.industry === industry) && (!nameq || String(r.u.name || "").toLowerCase().includes(nameq))
     && (!skill || (r.p.skills || []).some((x) => String(x).toLowerCase().includes(skill)))
     && (!helpq || String(r.p.canHelp || "").toLowerCase().includes(helpq))
     && (!freeOnly || (r.p.freeUntil && r.p.freeUntil > new Date()));
@@ -42,8 +42,8 @@ export default async function Around({ searchParams }) {
   const diff = fresh(pool.filter((r) => r.p.industry && r.p.industry !== mine.industry)).sort((a, b) => score(mine, b.p) - score(mine, a.p)).slice(0, 4);
   const reasonFor = (r) => reasons(mine, r.p)[0]?.t || (r.p.canHelp ? `Can help with: ${r.p.canHelp}` : "");
   const Section = ({ title, note, list, big }) => list.length === 0 ? null : <section><div className="section-h"><h2>{title}</h2>{note && <small>{note}</small>}</div><ul className={"pgrid" + (big ? " featured" : " wide4")}>{list.map((r) => <MemberCard key={r.p.userId} r={r} win={win} reason={reasonFor(r)} />)}</ul></section>;
-  const without = (k) => { const e = { city, industry, skill: q.skill || "", help: q.help || "", free: freeOnly ? "1" : "" }; delete e[k]; const qs = new URLSearchParams(Object.entries(e).filter(([, v]) => v)).toString(); return "/around" + (qs ? "?" + qs : ""); };
-  const active = [[city, "city"], [industry, "industry"], [q.skill, "skill"], [q.help, "help"], [freeOnly && "Free this week", "free"]].filter(([v]) => v);
+  const without = (k) => { const e = { city, industry, skill: q.skill || "", help: q.help || "", name: q.name || "", free: freeOnly ? "1" : "" }; delete e[k]; const qs = new URLSearchParams(Object.entries(e).filter(([, v]) => v)).toString(); return "/around" + (qs ? "?" + qs : ""); };
+  const active = [[city, "city"], [industry, "industry"], [q.skill, "skill"], [q.help, "help"], [q.name && `Name: ${q.name}`, "name"], [freeOnly && "Free this week", "free"]].filter(([v]) => v);
   return (
     <main className="wide">
       <Nav />
