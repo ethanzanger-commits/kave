@@ -158,7 +158,10 @@ export default function ProfileForm({ initial, image }) {
         </div>
         <div className="form-section">
           <h2>Work details</h2><p className="hint">Optional.</p>
-          <div className="field-row">{L("Company", "company")}{L("Industry", "industry")}</div>\n          <label>City where you work<select value={d.workCity || ""} onChange={set("workCity")}><option value="">Not specified</option>{CITIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>\n          <label>Where you are happy to meet<input value={d.travelAreasText || ""} onChange={set("travelAreasText")} placeholder="e.g. Jerusalem, Tel Aviv-Yafo, Beit Shemesh" /></label>\n          <Hint>Separate cities with commas. Use the city names in the list above. This helps us suggest people you can realistically meet.</Hint>
+          <div className="field-row">{L("Company", "company")}{L("Industry", "industry")}</div>
+          <label>City where you work<select value={d.workCity || ""} onChange={set("workCity")}><option value="">Not specified</option>{CITIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+          <label>Where you are happy to meet<input value={d.travelAreasText || ""} onChange={set("travelAreasText")} placeholder="e.g. Jerusalem, Tel Aviv-Yafo, Beit Shemesh" /></label>
+          <Hint>Separate cities with commas. Use the city names in the list above. This helps us suggest people you can realistically meet.</Hint>
           {L("LinkedIn URL", "linkedinUrl", "https://www.linkedin.com/in/you")}
           {d.experience.length > 0 && <fieldset><legend>Experience</legend>
             {d.experience.map((x, i) => <p key={i}>{x.title} at {x.company} <button type="button" onClick={() => drop("experience", i)}>Remove</button></p>)}</fieldset>}
