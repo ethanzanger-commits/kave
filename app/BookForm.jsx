@@ -2,6 +2,7 @@
 import { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { CITIES } from "@/lib/cities";
 const CafeMap = dynamic(() => import("./CafeMap"), { ssr: false });
 const pad = (n) => String(n).padStart(2, "0");
 const local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -16,6 +17,10 @@ function slots() {
 }
 export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   const [place, setPlace] = useState("");
+  const [meetingCity, setMeetingCity] = useState(hood || "");
+  const [localPins, setLocalPins] = useState(pins || []);
+  const [localCenter, setLocalCenter] = useState(center || null);
+  const [loadingCafes, setLoadingCafes] = useState(false);
   const [when, setWhen] = useState("");
   const [map, setMap] = useState(false);
   const [quick, setQuick] = useState([]);
@@ -41,16 +46,35 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
     });
   }
   useEffect(() => setQuick(slots()), []);
+  async function changeMeetingCity(e) {
+    const city = e.target.value;
+    setMeetingCity(city);
+    setPlace("");
+    if (!city) { setLocalPins([]); setLocalCenter(null); return; }
+    setLoadingCafes(true);
+    try {
+      const response = await fetch("/api/cafes?place=" + encodeURIComponent(city));
+      const data = response.ok ? await response.json() : { center: null, pins: [] };
+      setLocalPins(data.pins || []);
+      setLocalCenter(data.center || null);
+    } catch {
+      setLocalPins([]);
+      setLocalCenter(null);
+    } finally { setLoadingCafes(false); }
+  }
   return (
     <form onSubmit={submit} className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
       <input type="hidden" name="id" value={id} />
       <h3 style={{ margin: ".4rem 0 .2rem" }}>1. Pick a public spot</h3>
-      <p className="quick">{cafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
-      <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
-      {center && pins?.length > 0 && (map ? <CafeMap center={center} pins={pins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
+      <label>City for this coffee<select value={meetingCity} onChange={changeMeetingCity}><option value="">Choose a city</option>{CITIES.filter((c) => c !== "Other in Israel").map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+      <p className="hint">Choose the city that works for both of you. It can be different from either person's home city.</p>
+      <p className="quick">{localPins.length ? localPins.slice(0, 6).map((p) => <button type="button" key={p.name} className="chip" aria-pressed={place === p.name} onClick={() => setPlace(p.name)}>{p.name}</button>) : cafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
+      {loadingCafes && <p className="meta">Finding cafés in {meetingCity}…</p>}
+      <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
+      {localCenter && localPins.length > 0 && (map ? <CafeMap center={localCenter} pins={localPins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
       <label htmlFor={"place-" + id}>Café</label>
       <input id={"place-" + id} name="place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Which café?" required autoComplete="off" />
-      {place && <><p className="meta">{pins?.find((p) => p.name === place)?.address || "Address not supplied by the café directory."}{pins?.find((p) => p.name === place)?.seating ? ` · ${pins.find((p) => p.name === place).seating}` : ""}</p><p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p></>}
+      {place && <><p className="meta">{localPins.find((p) => p.name === place)?.address || "Address not supplied by the café directory."}{localPins.find((p) => p.name === place)?.seating ? ` · ${localPins.find((p) => p.name === place).seating}` : ""}</p><p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p></>}
       <h3 style={{ margin: "1.2rem 0 .2rem" }}>2. Pick a time</h3>
       {quick.length > 0 && <p className="quick" role="group" aria-label="Quick times">{quick.map((x) => <button type="button" key={x.v} className="chip" aria-pressed={when === x.v} onClick={() => setWhen(x.v)}>{x.l}</button>)}</p>}
       <label htmlFor={"when-" + id}>Date and time</label>
