@@ -55,7 +55,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
       {quick.length > 0 && <p className="quick" role="group" aria-label="Quick times">{quick.map((x) => <button type="button" key={x.v} className="chip" aria-pressed={when === x.v} onClick={() => setWhen(x.v)}>{x.l}</button>)}</p>}
       <label htmlFor={"when-" + id}>Date and time</label>
       <input id={"when-" + id} name="when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
-      <p className="hint">They'll see your suggestion and can accept or decline.</p>
+      <p className="hint">Kave suggests a few upcoming working-day slots. You can choose any date and time. They can accept, decline, or suggest another.</p>
       <button className="primary" style={{ marginTop: ".8rem" }} disabled={pending}>{pending ? "Sending suggestion…" : "Suggest this coffee"}</button>
       {error && <p className="err" role="alert">{error}</p>}
       {sent && <p className="meta" role="status">Your suggestion was sent.</p>}
