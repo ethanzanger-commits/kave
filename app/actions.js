@@ -27,7 +27,7 @@ export async function submitContact(data) {
   const topic = CONTACT_TOPICS.includes(data?.topic) ? data.topic : "Question";
   const message = t(data?.message, 2000)?.trim();
   if (data?._gotcha) return { ok: true };
-  if (!name || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email || "") || !message || message.length < 10) {
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "") || !message || message.length < 10) {
     return { ok: false, error: "Add your name, a valid email address, and a message of at least 10 characters." };
   }
   const ok = await sendMail("kavechats@gmail.com", "Kave contact: " + topic,
