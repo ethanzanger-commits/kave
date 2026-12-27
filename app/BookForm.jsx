@@ -29,6 +29,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const router = useRouter();
+  const selectedCafe = localPins.find((p) => place === p.name || place.startsWith(p.name + ", "));
   function submit(e) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -70,14 +71,14 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
       <h3 style={{ margin: ".4rem 0 .2rem" }}>1. Pick a public spot</h3>
       <label>City for this coffee<select value={meetingCity} onChange={changeMeetingCity}><option value="">Choose a city</option>{CITIES.filter((c) => c !== "Other in Israel").map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
       <p className="hint">Choose the city that works for both of you. It can be different from either person's home city.</p>
-      <p className="quick">{localPins.length ? localPins.slice(0, 6).map((p) => <button type="button" key={p.name} className="chip" aria-pressed={place === p.name} onClick={() => setPlace(p.name)}>{p.name}</button>) : localCafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
+      <p className="quick">{localPins.length ? localPins.slice(0, 6).map((p) => <button type="button" key={p.name + "-" + p.lat + "-" + p.lon} className="chip" aria-pressed={place === p.name || place.startsWith(p.name + ", ")} onClick={() => setPlace([p.name, p.address].filter(Boolean).join(", "))}>{p.name}{p.address ? " · " + p.address : ""}</button>) : localCafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
       {loadingCafes && <p className="meta">Finding cafés in {meetingCity}…</p>}
       {!loadingCafes && meetingCity && localCafes.length === 0 && <p className="meta">No café listings found here yet. Browse Google Maps or enter a café name below.</p>}
       <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
       {localCenter && localPins.length > 0 && (map ? <CafeMap center={localCenter} pins={localPins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
       <label htmlFor={"place-" + id}>Café</label>
       <input id={"place-" + id} name="place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Which café?" required autoComplete="off" />
-      {place && <><p className="meta">{localPins.find((p) => p.name === place)?.address || "Address not supplied by the café directory."}{localPins.find((p) => p.name === place)?.seating ? ` · ${localPins.find((p) => p.name === place).seating}` : ""}</p><p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p></>}
+      {place && <><p className="meta">{selectedCafe?.address || "Address not supplied by the café directory."}{selectedCafe?.seating ? ` · ${selectedCafe.seating}` : ""}</p><p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p></>}
       <h3 style={{ margin: "1.2rem 0 .2rem" }}>2. Pick a time</h3>
       {quick.length > 0 && <p className="quick" role="group" aria-label="Quick times">{quick.map((x) => <button type="button" key={x.v} className="chip" aria-pressed={when === x.v} onClick={() => setWhen(x.v)}>{x.l}</button>)}</p>}
       <label htmlFor={"when-" + id}>Date and time</label>
