@@ -19,6 +19,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   const [place, setPlace] = useState("");
   const [meetingCity, setMeetingCity] = useState(hood || "");
   const [localPins, setLocalPins] = useState(pins || []);
+  const [localCafes, setLocalCafes] = useState(cafes || []);
   const [localCenter, setLocalCenter] = useState(center || null);
   const [loadingCafes, setLoadingCafes] = useState(false);
   const [when, setWhen] = useState("");
@@ -50,7 +51,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
     const city = e.target.value;
     setMeetingCity(city);
     setPlace("");
-    if (!city) { setLocalPins([]); setLocalCenter(null); return; }
+    if (!city) { setLocalPins([]); setLocalCafes([]); setLocalCenter(null); return; }
     setLoadingCafes(true);
     try {
       const response = await fetch("/api/cafes?place=" + encodeURIComponent(city));
@@ -65,11 +66,13 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
   return (
     <form onSubmit={submit} className="form-section" style={{ borderTop: 0, marginTop: 0 }}>
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="meetingCity" value={meetingCity} />
       <h3 style={{ margin: ".4rem 0 .2rem" }}>1. Pick a public spot</h3>
       <label>City for this coffee<select value={meetingCity} onChange={changeMeetingCity}><option value="">Choose a city</option>{CITIES.filter((c) => c !== "Other in Israel").map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
       <p className="hint">Choose the city that works for both of you. It can be different from either person's home city.</p>
-      <p className="quick">{localPins.length ? localPins.slice(0, 6).map((p) => <button type="button" key={p.name} className="chip" aria-pressed={place === p.name} onClick={() => setPlace(p.name)}>{p.name}</button>) : cafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
+      <p className="quick">{localPins.length ? localPins.slice(0, 6).map((p) => <button type="button" key={p.name} className="chip" aria-pressed={place === p.name} onClick={() => setPlace(p.name)}>{p.name}</button>) : localCafes.map((c) => <button type="button" key={c} className="chip" aria-pressed={place === c} onClick={() => setPlace(c)}>{c}</button>)}</p>
       {loadingCafes && <p className="meta">Finding cafés in {meetingCity}…</p>}
+      {!loadingCafes && meetingCity && localCafes.length === 0 && <p className="meta">No café listings found here yet. Browse Google Maps or enter a café name below.</p>}
       <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("cafes near " + (meetingCity || hood || ""))} target="_blank" rel="noopener noreferrer">Browse cafés on Google Maps</a></p>
       {localCenter && localPins.length > 0 && (map ? <CafeMap center={localCenter} pins={localPins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
       <label htmlFor={"place-" + id}>Café</label>
