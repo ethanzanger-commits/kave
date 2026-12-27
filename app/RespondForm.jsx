@@ -40,7 +40,7 @@ export default function RespondForm({ id, canAccept, proposedByMe }) {
       <input type="hidden" name="id" value={id} />
       <div className="actions">
         {canAccept && <button name="a" value="accept" className="primary" disabled={pending}>{pending ? "Confirming…" : "Accept this time"}</button>}
-        <button name="a" value="cancel" disabled={pending}>{pending ? "Updating…" : proposedByMe ? "Withdraw" : "Decline"}</button>
+        <button name="a" value="cancel" disabled={pending}>{pending ? "Updating…" : proposedByMe ? "Withdraw suggestion" : "Decline & suggest another time"}</button>
       </div>
       {error && <p className="err" role="alert">{error}</p>}
       {done && <p className="meta" role="status">{done}</p>}
