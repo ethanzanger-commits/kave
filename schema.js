@@ -29,7 +29,7 @@ export const profiles = pgTable("profile", {
   userId: text("userId").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   headline: text("headline"), company: text("company"), industry: text("industry"),
   neighborhood: text("neighborhood"), refCode: text("refCode"), invitedBy: text("invitedBy"), isDemo: boolean("isDemo").default(false), ageOk: boolean("ageOk").default(false), about: text("about"), lookingFor: text("lookingFor"), workingOn: text("workingOn"), showOnHome: boolean("showOnHome").default(false), canHelp: text("canHelp"), weekly: boolean("weekly").default(true), freeUntil: timestamp("freeUntil"), foundingNo: integer("foundingNo"), completedAt: timestamp("completedAt"), availability: jsonb("availability"), city: text("city"), linkedinUrl: text("linkedinUrl"),
-  skills: jsonb("skills"), experience: jsonb("experience"), education: jsonb("education"),
+  skills: jsonb("skills"), experience: jsonb("experience"), education: jsonb("education"), workCity: text("workCity"), travelAreas: jsonb("travelAreas"),
   updatedAt: timestamp("updatedAt").defaultNow(),
 }, (profile) => [uniqueIndex("profile_ref_code_unique").on(profile.refCode)]);
 export const swipes = pgTable("swipe", { from: text("fromId").notNull(), to: text("toId").notNull(), yes: boolean("yes").notNull(), at: timestamp("at").defaultNow() }, (t) => [primaryKey({ columns: [t.from, t.to] })]);
