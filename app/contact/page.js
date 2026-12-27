@@ -10,6 +10,7 @@ export default async function Contact() {
       <h1>Talk to us</h1>
       <p className="lead">Questions, bugs, ideas, or something to report? A real person reads every message and replies within two working days.</p>
       <ContactForm name={s?.user?.name || ""} email={s?.user?.email || ""} />
+      <p><small>Prefer email? <a href="mailto:kavechats@gmail.com">kavechats@gmail.com</a></small></p>
       <p><small>Looking for answers first? See <a href="/how-to">How it works</a>.</small></p>
     </main>
   );
