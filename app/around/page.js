@@ -29,7 +29,7 @@ export default async function Around({ searchParams }) {
   const win = await winnerMap(client);
   const cities = {}; rows.forEach((r) => { const c = cityOf(r.p) || "Elsewhere"; cities[c] = (cities[c] || 0) + 1; });
   const industries = [...new Set(rows.map((r) => r.p.industry).filter(Boolean))].sort();
-  const match = (r) => (!city || cityOf(r.p) === city) && (!industry || r.p.industry === industry) && (!nameq || String(r.u.name || "").toLowerCase().includes(nameq))
+  const match = (r) => (!city || cityOf(r.p) === city || r.p.workCity === city || (r.p.travelAreas || []).includes(city)) && (!industry || r.p.industry === industry) && (!nameq || String(r.u.name || "").toLowerCase().includes(nameq))
     && (!skill || (r.p.skills || []).some((x) => String(x).toLowerCase().includes(skill)))
     && (!helpq || String(r.p.canHelp || "").toLowerCase().includes(helpq))
     && (!freeOnly || (r.p.freeUntil && r.p.freeUntil > new Date()));
