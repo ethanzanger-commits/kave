@@ -20,6 +20,21 @@ import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
 const t = (v, n = 200) => (v ? String(v).slice(0, n) : null);
+const CONTACT_TOPICS = ["Question", "Something isn't working", "Feedback or idea", "Report a member", "Partnership or press"];
+export async function submitContact(data) {
+  const name = t(data?.name, 80)?.trim();
+  const email = t(data?.email, 120)?.trim().toLowerCase();
+  const topic = CONTACT_TOPICS.includes(data?.topic) ? data.topic : "Question";
+  const message = t(data?.message, 2000)?.trim();
+  if (data?._gotcha) return { ok: true };
+  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email || "") || !message || message.length < 10) {
+    return { ok: false, error: "Add your name, a valid email address, and a message of at least 10 characters." };
+  }
+  const ok = await sendMail("kavechats@gmail.com", "Kave contact: " + topic,
+    "New message from the Kave contact form.\\n\\nName: " + name + "\\nEmail: " + email + "\\nTopic: " + topic + "\\n\\n" + message);
+  return ok ? { ok: true } : { ok: false, error: "We couldn't send the message right now. Please email kavechats@gmail.com directly." };
+}
+
 export async function saveProfile(d) {
   const s = await auth(); if (!s) throw new Error("Sign in first");
   if (!d.ageOk) throw new Error("Confirm you are 18 or older");
