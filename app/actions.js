@@ -134,7 +134,7 @@ export async function schedule(fd) {
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
   if (!m || (m.a !== s.user.id && m.b !== s.user.id)) throw new Error("Not your match");
   await track(s.user.id, "coffee_proposed");
-  await db.update(matches).set({ when: t(fd.get("when"), 80), place: t(fd.get("place"), 80), status: "proposed", proposedBy: s.user.id, reminded: false }).where(eq(matches.id, id));
+  await db.update(matches).set({ when: t(fd.get("when"), 80), place: t(fd.get("place"), 80), status: "proposed", proposedBy: s.user.id, proposedAt: new Date(), proposalReminded: false, reminded: false }).where(eq(matches.id, id));
   const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
   await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(fd.get("when")), place: fd.get("place"), base: base() }); await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
   revalidatePath("/matches");
@@ -257,7 +257,7 @@ export async function respond(fd) {
       console.error("[coffee] confirmation tracking failed", e?.message);
     }
   } else {
-    const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, reminded: false })
+    const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, proposedAt: null, proposalReminded: false, reminded: false })
       .where(and(eq(matches.id, id), eq(matches.status, "proposed"), eq(matches.proposedBy, m.proposedBy)))
       .returning({ id: matches.id });
     if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };
