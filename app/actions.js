@@ -27,11 +27,11 @@ export async function submitContact(data) {
   const topic = CONTACT_TOPICS.includes(data?.topic) ? data.topic : "Question";
   const message = t(data?.message, 2000)?.trim();
   if (data?._gotcha) return { ok: true };
-  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email || "") || !message || message.length < 10) {
+  if (!name || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email || "") || !message || message.length < 10) {
     return { ok: false, error: "Add your name, a valid email address, and a message of at least 10 characters." };
   }
   const ok = await sendMail("kavechats@gmail.com", "Kave contact: " + topic,
-    "New message from the Kave contact form.\\n\\nName: " + name + "\\nEmail: " + email + "\\nTopic: " + topic + "\\n\\n" + message);
+    "New message from the Kave contact form.\n\nName: " + name + "\nEmail: " + email + "\nTopic: " + topic + "\n\n" + message);
   return ok ? { ok: true } : { ok: false, error: "We couldn't send the message right now. Please email kavechats@gmail.com directly." };
 }
 
