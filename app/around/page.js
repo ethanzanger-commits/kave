@@ -23,7 +23,7 @@ export default async function Around({ searchParams }) {
   const [meU] = await db.select().from(users).where(eq(users.id, me));
   if (missing(mine, meU?.image).length) redirect("/profile");
   const seen = new Set((await db.select({ t: swipes.to }).from(swipes).where(eq(swipes.from, me))).map((x) => x.t));
-  (await db.select().from(blocks).where(or(eq(blocks.from, me), eq(blocks.to, me)))).forEach((b) => seen.add(b.from === me ? b.to : b.from));
+  const blocked = new Set();\n  (await db.select().from(blocks).where(or(eq(blocks.from, me), eq(blocks.to, me)))).forEach((b) => { const id = b.from === me ? b.to : b.from; blocked.add(id); seen.add(id); });
   const ok = await memberIds(client);
   const rows = (await db.select({ p: profiles, u: { id: users.id, name: users.name, email: users.email } }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
   const win = await winnerMap(client);
