@@ -14,12 +14,12 @@ export async function GET(req) {
   const ok = (m) => m.when && (m.status === "confirmed" || m.status == null);
   const all = (await db.select().from(matches)).filter(ok);
   let sent = 0;
-  for (const m of all.filter((x) => x.when.startsWith(day(864e5)) && !x.reminded)) {
+  for (const m of all.filter((x) => ok(x) && x.when.startsWith(day(864e5)) && !x.reminded)) {
     const us = await db.select().from(users).where(inArray(users.id, [m.a, m.b]));
     for (const u of us) { await sendMail(u.email, ...copy("dayBefore", { other: short(us.find((x) => x.id !== u.id)?.name, us.find((x) => x.id !== u.id)?.email), when: fmt(m.when), place: m.place, base })); sent++; }
     await db.update(matches).set({ reminded: true }).where(eq(matches.id, m.id));
   }
-  for (const m of all.filter((x) => x.when.startsWith(day(0)) && !x.cheatSent)) {
+  for (const m of all.filter((x) => ok(x) && x.when.startsWith(day(0)) && !x.cheatSent)) {
     const us = await db.select().from(users).where(inArray(users.id, [m.a, m.b]));
     const ps = await db.select().from(profiles).where(inArray(profiles.userId, [m.a, m.b]));
     for (const u of us) {
