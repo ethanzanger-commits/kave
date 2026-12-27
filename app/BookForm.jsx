@@ -50,7 +50,7 @@ export default function BookForm({ id, cafes, schedule, hood, center, pins }) {
       {center && pins?.length > 0 && (map ? <CafeMap center={center} pins={pins} onPick={setPlace} /> : <button type="button" className="sm" onClick={() => setMap(true)}>Show cafés on a map</button>)}
       <label htmlFor={"place-" + id}>Café</label>
       <input id={"place-" + id} name="place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Which café?" required autoComplete="off" />
-      {place && <p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p>}
+      {place && <><p className="meta">{pins?.find((p) => p.name === place)?.address || "Address not supplied by the café directory."}{pins?.find((p) => p.name === place)?.seating ? ` · ${pins.find((p) => p.name === place).seating}` : ""}</p><p className="meta"><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place + " " + (hood || ""))} target="_blank" rel="noopener noreferrer">Check it on Google Maps</a></p></>}
       <h3 style={{ margin: "1.2rem 0 .2rem" }}>2. Pick a time</h3>
       {quick.length > 0 && <p className="quick" role="group" aria-label="Quick times">{quick.map((x) => <button type="button" key={x.v} className="chip" aria-pressed={when === x.v} onClick={() => setWhen(x.v)}>{x.l}</button>)}</p>}
       <label htmlFor={"when-" + id}>Date and time</label>
