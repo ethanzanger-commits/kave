@@ -11,7 +11,7 @@ export default function CafeMap({ center, pins, onPick }) {
       map = L.map(el.current).setView([center.lat, center.lon], 15);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
       pins.forEach((p) => L.circleMarker([p.lat, p.lon], { radius: 10, color: "#2a1b3d", weight: 2, fillColor: "#ff6b8a", fillOpacity: 1 })
-        .addTo(map).bindTooltip(p.name).on("click", () => onPick && onPick(p.name)));
+        .addTo(map).bindPopup(`<strong>${String(p.name).replace(/[&<>"]/g, "")}</strong>${p.address ? `<br/>${String(p.address).replace(/[&<>"]/g, "")}` : ""}${p.seating ? `<br/><small>${String(p.seating).replace(/[&<>"]/g, "")}</small>` : ""}`).on("click", () => onPick && onPick(p.name)));
     })();
     return () => { dead = true; if (map) map.remove(); };
   }, []);
