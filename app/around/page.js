@@ -28,7 +28,7 @@ export default async function Around({ searchParams }) {
   const ok = await memberIds(client);
   const rows = (await db.select({ p: profiles, u: { id: users.id, name: users.name, email: users.email } }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
   const win = await winnerMap(client);
-  const cities = {}; rows.forEach((r) => { const c = cityOf(r.p) || "Elsewhere"; cities[c] = (cities[c] || 0) + 1; });
+  const cities = {}; rows.forEach((r) => { const values = new Set([cityOf(r.p), r.p.workCity, ...(r.p.travelAreas || [])].filter(Boolean)); values.forEach((cityName) => { cities[cityName] = (cities[cityName] || 0) + 1; }); });
   const industries = [...new Set(rows.map((r) => r.p.industry).filter(Boolean))].sort();
   const match = (r) => (!city || cityOf(r.p) === city || r.p.workCity === city || (r.p.travelAreas || []).includes(city)) && (!industry || r.p.industry === industry) && (!nameq || String(r.u.name || "").toLowerCase().includes(nameq))
     && (!skill || (r.p.skills || []).some((x) => String(x).toLowerCase().includes(skill)))
