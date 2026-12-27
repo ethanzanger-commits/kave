@@ -29,5 +29,5 @@ export async function GET(req) {
     }
     await db.update(matches).set({ cheatSent: true }).where(eq(matches.id, m.id));
   }
-  return Response.json({ sent });
+  return Response.json({ sent, proposalReminders });
 }
