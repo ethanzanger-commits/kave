@@ -31,7 +31,7 @@ export async function saveProfile(d) {
   await track(s.user.id, "profile_saved");
   const v = { about: t(d.about, 600) || null, lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
     linkedinUrl: li(d.linkedinUrl), skills: (d.skills || []).slice(0, 50), experience: (d.experience || []).slice(0, 30),
-    education: (d.education || []).slice(0, 10), updatedAt: new Date() };
+    education: (d.education || []).slice(0, 10), workCity: CITIES.includes(d.workCity) ? d.workCity : null, travelAreas: [...new Set((d.travelAreasText || "").split(",").map((x) => x.trim()).filter((x) => CITIES.includes(x)))].slice(0, 8), updatedAt: new Date() };
   const [prev] = await db.select().from(profiles).where(eq(profiles.userId, s.user.id));
   const ck = await cookies(), circle = ck.get("circle")?.value;
   const lookupById = async (referrerId) => {
