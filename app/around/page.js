@@ -33,7 +33,7 @@ export default async function Around({ searchParams }) {
     && (!skill || (r.p.skills || []).some((x) => String(x).toLowerCase().includes(skill)))
     && (!helpq || String(r.p.canHelp || "").toLowerCase().includes(helpq))
     && (!freeOnly || (r.p.freeUntil && r.p.freeUntil > new Date()));
-  const pool = rows.filter((r) => !seen.has(r.p.userId) && match(r));
+  const pool = rows.filter((r) => (nameq ? !blocked.has(r.p.userId) : !seen.has(r.p.userId)) && match(r));
   const rank = (r) => score(mine, r.p) + (overlap(mine, r.p).length ? 2 : 0) + ((win[r.p.userId] || []).length ? 3 : 0) + (r.p.freeUntil && r.p.freeUntil > new Date() ? 1 : 0);
   const worth = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, 3);
   const used = new Set(worth.map((r) => r.p.userId)), fresh = (l) => l.filter((r) => !used.has(r.p.userId));
