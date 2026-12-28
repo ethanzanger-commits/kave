@@ -134,7 +134,7 @@ export default async function Matches() {
         <a href="#waiting" aria-label={`${waitingCount} waiting for reply`}><Icon n="hourglass" /> <b>{waitingCount}</b></a>
         <a href="#past" aria-label={`${pastDone.length} past coffees`}><Icon n="history" /> <b>{pastDone.length}</b></a>
       </div>
-      <p className="meta"><Icon n="coffee" /> {ms.filter((x) => x.met === true).length} · <a href="/invite"><Icon n="users" /> {invited}</a></p>
+      <div className="coffee-summary-meta"><span><Icon n="coffee" /> {ms.filter((x) => x.met === true).length}</span><a href="/invite"><Icon n="users" /> {invited}</a></div>
 
       <Sec id="action" icon="bell" title="Needs Attention" n={pendingCount} empty={<>Nothing needs you. <a href="/discover">Find someone</a></>}>
         {incoming.map((x) => <Req key={x.from} x={x.from} who={x.from}><p className="next act"><Icon n="coffee" /> {names[x.from] || "Someone"} asked for a coffee. Say yes, then pick a time.</p>
