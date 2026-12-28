@@ -5,7 +5,7 @@ export async function generateMetadata({ params }) {
   const r = await who(code);
   const title = `${r?.first || "A friend"} invited you to Kave`;
   const description = "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.";
-  const image = `/s/${encodeURIComponent(code)}/opengraph-image`;
+  const image = "/kave-share.svg";
   return {
     title,
     description,
