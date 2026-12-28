@@ -12,7 +12,6 @@ import RespondForm from "../RespondForm";
 import MsgForm from "../MsgForm";
 import { IL } from "../Icons";
 import { starters } from "@/lib/match";
-import { cafePins } from "@/lib/cafes";
 import { fmt, gcal } from "@/lib/fmt";
 import ShareMoment from "../ShareMoment";
 import Icon from "../Icon";
@@ -49,8 +48,6 @@ export default async function Matches() {
   const names = Object.fromEntries(people.map((r) => [r.u.id, short(r.u.name, r.u.email)]));
   const heads = Object.fromEntries(people.map((r) => [r.u.id, r.p?.headline || ""]));
   let stories = []; try { stories = await client`select id, "matchId", status, spotlight from story where "userId" = ${me}`; } catch {}
-  const pins = await cafePins(mine?.city || mine?.neighborhood);
-  const near = pins.pins.map((x) => x.name).slice(0, 6);
   const invited = (await db.select({ id: profiles.userId }).from(profiles).where(eq(profiles.invitedBy, me))).length;
   const host = (await headers()).get("host");
   const now = new Date();
@@ -111,7 +108,7 @@ export default async function Matches() {
           </>}
           {m.met === false && <p className="meta">Thanks for checking in.</p>}
         </>}
-        {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} cafes={near} schedule={schedule} hood={place} center={pins.center} pins={pins.pins} />}
+        {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} schedule={schedule} hood={place} />}
         {m.met == null && <>
           <details open={lastTheirs}><summary>Messages{thread.length > 0 ? ` (${thread.length})` : ""}</summary>
             <div className="thread">{thread.map((x) => <p key={x.id} className={x.fromId === me ? "" : "theirs"}><b>{x.fromId === me ? "You" : oname}:</b> {x.text}</p>)}</div>
@@ -138,7 +135,6 @@ export default async function Matches() {
         <a href="#past" aria-label={`${pastDone.length} past coffees`}><Icon n="history" /> <b>{pastDone.length}</b></a>
       </div>
       <p className="meta"><Icon n="coffee" /> {ms.filter((x) => x.met === true).length} · <a href="/invite"><Icon n="users" /> {invited}</a></p>
-      <datalist id="cafes">{near.map((c) => <option key={c} value={c} />)}</datalist>
 
       <Sec id="action" icon="bell" title="Needs Attention" n={pendingCount} empty={<>Nothing needs you. <a href="/discover">Find someone</a></>}>
         {incoming.map((x) => <Req key={x.from} x={x.from} who={x.from}><p className="next act"><Icon n="coffee" /> {names[x.from] || "Someone"} asked for a coffee. Say yes, then pick a time.</p>
