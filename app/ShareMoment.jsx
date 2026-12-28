@@ -47,7 +47,7 @@ export default function ShareMoment({ code, moment = "invite", n = 0, open = fal
     void logShare("native", moment).catch(() => {});
     if (sharing) void sharing.catch((err) => { if (err?.name !== "AbortError") say("Couldn't open the share sheet."); });
   }
-  const card = `/api/share-card?code=${code}&m=${moment}${n ? "&n=" + n : ""}`;
+  const card = "/kave-share.svg";
   const body = (
     <div className="sharebox">
       <img className="sharecard" src={card} alt="Your Kave share card" width="1200" height="630" loading="lazy" />
