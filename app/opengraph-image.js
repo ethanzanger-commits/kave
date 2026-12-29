@@ -68,7 +68,7 @@ export default function Image() {
 
           <div style={{ position: "absolute", bottom: 90, left: 115, right: 100, height: 20, borderRadius: 10, background: espresso, display: "flex" }} />
           <div style={{ position: "absolute", bottom: 110, left: 190, width: 92, height: 66, borderRadius: "10px 10px 18px 18px", background: "#fffaf2", border: "6px solid " + espresso, display: "flex" }} />
-          <div style={{ position: "absolute", bottom: 124, left: 276, width: 25, height: 34, border: "6px solid " + espresso, borderLeft: 0, borderRadius: "0 18px 18px 0", display: "flex" }} />
+          <div style={{ position: "absolute", bottom: 124, left: 276, width: 25, height: 34, border: "6px solid " + espresso, borderLeft: "0px", borderRadius: "0 18px 18px 0", display: "flex" }} />
           <div style={{ position: "absolute", bottom: 183, left: 216, width: 12, height: 28, borderRadius: 8, background: terracotta, display: "flex" }} />
           <div style={{ position: "absolute", bottom: 188, left: 242, width: 12, height: 23, borderRadius: 8, background: terracotta, display: "flex" }} />
         </div>
