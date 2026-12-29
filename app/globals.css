@@ -361,6 +361,7 @@ button.icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:cen
 
 /* icons, brevity */
 .ico{flex:none;vertical-align:-.2em}
+.actions.iconrow{flex-direction:row;flex-wrap:wrap;align-items:center}
 .iconrow button{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;min-width:44px;justify-content:center}
 .stats3 .ico{display:block;margin-bottom:var(--s1);color:var(--muted)}
 .shareopt>summary{display:flex;align-items:center;gap:var(--s2)}
