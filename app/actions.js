@@ -14,6 +14,7 @@ import { sendTemplate } from "@/lib/emails";
 import { notify } from "@/lib/push";
 import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
 import { validatePhotoDataUrl } from "@/lib/photo";
+import { validateCoffeeProposal } from "@/lib/booking";
 import { gate } from "@/lib/gate";
 import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
@@ -145,13 +146,22 @@ export async function swipe(to, yes) {
   revalidatePath("/discover");
 }
 export async function schedule(fd) {
-  const s = await auth(); if (!s) throw new Error("Sign in first"); const id = fd.get("id");
+  const s = await auth(); if (!s?.user?.id) throw new Error("Sign in first");
+  const id = String(fd.get("id") || "");
+  const proposal = validateCoffeeProposal({ when: fd.get("when"), place: fd.get("place"), meetingCity: fd.get("meetingCity") });
+  if (!proposal.ok) throw new Error(proposal.error);
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
   if (!m || (m.a !== s.user.id && m.b !== s.user.id)) throw new Error("Not your match");
+  const changed = await db.update(matches).set({
+    when: proposal.when, place: proposal.place, status: "proposed",
+    proposedBy: s.user.id, proposedAt: new Date(),
+    proposalReminded: false, reminded: false,
+  }).where(and(eq(matches.id, id), isNull(matches.status))).returning({ id: matches.id });
+  if (!changed.length) throw new Error("This coffee already has a proposal or is confirmed. Refresh to see the latest plan.");
   await track(s.user.id, "coffee_proposed");
-  await db.update(matches).set({ when: t(fd.get("when"), 80), place: t([fd.get("place"), fd.get("meetingCity")].filter(Boolean).join(", "), 120), status: "proposed", proposedBy: s.user.id, proposedAt: new Date(), proposalReminded: false, reminded: false }).where(eq(matches.id, id));
   const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
-  await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(fd.get("when")), place: [fd.get("place"), fd.get("meetingCity")].filter(Boolean).join(", "), base: base() }); await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
+  await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(proposal.when), place: proposal.place, base: base() });
+  await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
   revalidatePath("/matches");
 }
 export async function loadDemo() {
