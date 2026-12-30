@@ -53,6 +53,7 @@ export default async function Around({ searchParams }) {
       <form className="filterbar" method="get" action="/around">
         <label>City<select name="city" defaultValue={city}><option value="">All cities</option>{Object.entries(cities).map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}</select></label>
         <label>Industry<select name="industry" defaultValue={industry}><option value="">Any industry</option>{industries.map((i) => <option key={i} value={i}>{i}</option>)}</select></label>
+        <label>Search by name<input name="name" type="search" defaultValue={q.name || ""} placeholder="Enter a member's name" autoComplete="off" /></label>
         <div className="go"><button className="primary">Show people</button></div>
         <details open={Boolean(skill || helpq || freeOnly)}><summary>More filters</summary>
           <div className="more-fields">
