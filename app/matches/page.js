@@ -23,8 +23,8 @@ const Sec = ({ id, title, icon, n, note, empty, children }) => (
     {n === 0 ? <div className="empty">{empty}</div> : children}
   </section>
 );
-// Where a coffee is, always with the next action. Stage 1 = asked, 2 = accepted, 3 = time suggested, 4 = booked, 5 = had.
-const STAGES = ["Asked", "Accepted", "Time suggested", "Booked", "Had"];
+// Coffee progress: request, mutual match, confirmed booking, completed coffee.
+const STAGES = ["Asked", "Accepted", "Booked", "Had"];
 const Steps = ({ at }) => <ol className="stages" aria-label={"Coffee progress: " + STAGES[at - 1]}>{STAGES.map((l, i) => <li key={l} className={i + 1 < at ? "done" : i + 1 === at ? "now" : ""}>{l}</li>)}</ol>;
 export default async function Matches() {
   const s = await auth(); if (!s?.user?.id) redirect("/"); const me = s.user.id;
@@ -76,7 +76,7 @@ export default async function Matches() {
           <div><h2 style={{ margin: 0 }}><a href={"/member/" + o.p.userId} style={{ textDecoration: "none" }}>{oname}</a></h2><p className="role" style={{ margin: 0 }}>{o.p.headline}</p></div>
           <span className="ibs"><IL href={"/member/" + o.p.userId} n="user" label="View profile" />{o.p.linkedinUrl && <IL href={o.p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" />}</span>
         </div>
-        <Steps at={m.met === true ? 5 : m.status === "proposed" ? 3 : booked(m) ? 4 : 2} />
+        <Steps at={m.met === true ? 4 : booked(m) ? 3 : 2} />
         {next && <p className={"next" + (state === "action" ? " act" : "")}>{next}</p>}
         {m.status === "proposed" && <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place} · {m.proposedBy === me ? "You suggested this" : "They suggested this"}</p>
           <RespondForm id={m.id} canAccept={m.proposedBy !== me} proposedByMe={m.proposedBy === me} /></div>}
