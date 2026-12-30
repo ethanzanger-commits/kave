@@ -16,7 +16,7 @@ export default async function Welcome() {
   const [u] = await db.select().from(users).where(eq(users.id, s.user.id));
   if (missing(p, u?.image).length) redirect("/profile");
   const faces = await homeFaces(client).catch(() => []);
-  const otherMembers = faces.filter((f) => f.id !== s.user.id).map((f) => ({ id: f.id, displayName: short(f.name, f.email), headline: f.headline }));
+  const otherMembers = faces.filter((f) => f.id !== s.user.id).map((f) => ({ id: f.id, displayName: short(f.name), headline: f.headline }));
   return (
     <main>
       <p className="logo">kave<span>.</span></p>
