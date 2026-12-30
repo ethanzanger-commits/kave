@@ -28,7 +28,7 @@ export default async function Home() {
           {stats?.count > 0 && <p className="proof"><span><b>{stats.count}</b>{stats.count === 1 ? "professional has" : "professionals have"} joined</span></p>}
         </div>
         <div>
-          {faces.length > 0 ? <WelcomeFaces profiles={faces.map((f) => ({ id: f.id, displayName: short(f.name, f.email), headline: f.headline }))} /> : <section className="intro-card" aria-label="Meet professionals across Israel">
+          {faces.length > 0 ? <WelcomeFaces profiles={faces.map((f) => ({ id: f.id, displayName: short(f.name), headline: f.headline }))} /> : <section className="intro-card" aria-label="Meet professionals across Israel">
             <div className="body"><section className="reasons"><h3>People. Ideas. Coffee.</h3><dl><div><dt>Find people worth knowing</dt><dd>Meet real professionals across Israel, beyond your usual circle.</dd></div><div><dt>See why you should meet</dt><dd>Every introduction gives you a reason to start talking.</dd></div></dl></section></div>
           </section>}
         </div>
