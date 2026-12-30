@@ -3,7 +3,6 @@ name: profile-and-coffee-reminders
 on:
   push:
     branches:
-      - kave-3-booking-validation-fix
       - kave-3-release-candidate
   schedule:
     - cron: "17 * * * *"
@@ -35,8 +34,10 @@ jobs:
 
       - name: Send profile completion reminders
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_live)
-        run: curl -fsS --max-time 45 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/profile-reminders"
+        run: |
+          curl -fsS --max-time 45 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/profile-reminders"
 
       - name: Send coffee proposal and meeting reminders
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_live)
-        run: curl -fsS --max-time 45 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/reminders"
+        run: |
+          curl -fsS --max-time 45 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/reminders"
