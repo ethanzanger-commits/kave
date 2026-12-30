@@ -27,3 +27,18 @@ test("requires a café address and a supported city", () => {
   assert.equal(validateCoffeeProposal({ when: "2026-12-30T09:00", place: "Cafe", meetingCity: "Other in Israel" }, now).ok, false);
   assert.equal(validateCoffeeProposal({ when: "2026-12-30T09:00", place: "Cafe", meetingCity: "Atlantis" }, now).ok, false);
 });
+test("rejects nonexistent Israel daylight-saving wall-clock times", () => {
+  assert.equal(validateCoffeeProposal({
+    when: "2026-03-27T02:30", place: "Cafe", meetingCity: "Jerusalem",
+  }, now).ok, false);
+});
+
+test("compares actual instants across Israel daylight-saving offsets", () => {
+  const summerNow = Date.parse("2026-07-15T06:00:00.000Z"); // 09:00 in Jerusalem
+  assert.equal(validateCoffeeProposal({
+    when: "2026-07-15T08:59", place: "Cafe", meetingCity: "Jerusalem",
+  }, summerNow).ok, false);
+  assert.equal(validateCoffeeProposal({
+    when: "2026-07-15T09:01", place: "Cafe", meetingCity: "Jerusalem",
+  }, summerNow).ok, true);
+});
