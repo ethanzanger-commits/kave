@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import SafePhoto from "../SafePhoto";
-import { short } from "@/lib/leaders";
 
 export default function WelcomeFaces({ profiles }) {
   const [index, setIndex] = useState(0);
@@ -51,13 +50,13 @@ export default function WelcomeFaces({ profiles }) {
         <div className="welcome-face-photo">
           <SafePhoto
             src={"/api/photo/" + member.id}
-            name={short(member.name, member.email)}
+            name={member.displayName}
             width={320}
             height={360}
           />
         </div>
         <div className="welcome-face-copy" aria-live="polite">
-          <b>{short(member.name, member.email)}</b>
+          <b>{member.displayName}</b>
           <span>{member.headline}</span>
         </div>
       </div>
