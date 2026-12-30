@@ -158,10 +158,15 @@ export async function schedule(fd) {
     proposalReminded: false, reminded: false,
   }).where(and(eq(matches.id, id), isNull(matches.status))).returning({ id: matches.id });
   if (!changed.length) throw new Error("This coffee already has a proposal or is confirmed. Refresh to see the latest plan.");
-  await track(s.user.id, "coffee_proposed");
+  try { await track(s.user.id, "coffee_proposed"); }
+  catch (e) { console.error("[coffee] proposal tracking failed", e?.message); }
   const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
-  await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(proposal.when), place: proposal.place, base: base() });
-  await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
+  try {
+    await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(proposal.when), place: proposal.place, base: base() });
+  } catch (e) { console.error("[coffee] proposal email failed", e?.message); }
+  try {
+    await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
+  } catch (e) { console.error("[coffee] proposal notification failed", e?.message); }
   revalidatePath("/matches");
 }
 export async function loadDemo() {
