@@ -50,7 +50,7 @@ export default function ShareMoment({ code, moment = "invite", n = 0, open = fal
   const card = "/Analysis%20output%202.png";
   const body = (
     <div className="sharebox">
-      <img className="sharecard" src={card} alt="Your Kave share card" width="1200" height="630" loading="lazy" />
+      <img className="sharecard" src={card} alt="I’m on Kave — meeting interesting people across Israel, over coffee." width="1734" height="907" loading="lazy" />
       <label>Your post<textarea rows={5} maxLength={900} value={displayedPost} placeholder={origin ? "" : "Preparing your referral link…"} disabled={!origin} onChange={(e) => setPost(e.target.value.split(link("linkedin")).join(SHARE_LINK_TOKEN))} /></label>
       <div className="actions iconrow">
         <button type="button" className="primary" onClick={linkedin}><Icon n="linkedin" /> Post</button>
