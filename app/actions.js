@@ -15,6 +15,7 @@ import { notify } from "@/lib/push";
 import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
 import { validatePhotoDataUrl } from "@/lib/photo";
 import { validateCoffeeProposal } from "@/lib/booking";
+import { parseIsraelDateTime } from "@/lib/israel-time";
 import { gate } from "@/lib/gate";
 import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
@@ -207,6 +208,8 @@ export async function checkIn(fd) {
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
   if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false, error: "This isn't your coffee." };
   if (!m.when || m.status === "proposed") return { ok: false, error: "Confirm the booking before checking in." };
+  const meetingAt = parseIsraelDateTime(m.when);
+  if (!meetingAt || meetingAt > new Date()) return { ok: false, error: "You can check in after the scheduled coffee time." };
   if (m.met != null) return { ok: false, error: "You've already checked in for this coffee." };
   const changed = await db.update(matches).set({ met: value === "yes" })
     .where(and(eq(matches.id, id), isNull(matches.met)))
