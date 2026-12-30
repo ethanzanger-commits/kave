@@ -5,11 +5,11 @@ export async function generateMetadata({ params }) {
   const r = await who(code);
   const title = `${r?.first || "A friend"} invited you to Kave`;
   const description = "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.";
-  const image = "/kave-share.svg";
+  const image = "/Analysis%20output%202.png";
   return {
     title,
     description,
-    openGraph: { title, description, type: "website", images: [{ url: image, width: 1200, height: 630, alt: "Kave invitation" }] },
+    openGraph: { title, description, type: "website", images: [{ url: image, width: 1734, height: 907, alt: "I’m on Kave — meeting interesting people across Israel, over coffee." }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
