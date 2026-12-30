@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
-// The four primary links. Client-side only so the current page can be marked; counts come from the server Nav.
-const ITEMS = [["/discover", "Discover"], ["/around", "People"], ["/inbox", "Inbox"], ["/matches", "My Coffees"], ["/profile", "Profile"]];
+// Primary navigation: make sharing a first-class action, not a secondary menu item.
+const ITEMS = [["/discover", "Discover"], ["/around", "People"], ["/inbox", "Inbox"], ["/matches", "My Coffee"], ["/profile", "Profile"], ["/invite", "Share"]];
 export default function NavLinks({ pending = 0, upcoming = 0, unread = 0 }) {
   const path = usePathname() || "";
   return (

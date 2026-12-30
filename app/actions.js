@@ -14,12 +14,28 @@ import { sendTemplate } from "@/lib/emails";
 import { notify } from "@/lib/push";
 import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
 import { validatePhotoDataUrl } from "@/lib/photo";
+import { validateCoffeeProposal } from "@/lib/booking";
 import { gate } from "@/lib/gate";
 import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
 const t = (v, n = 200) => (v ? String(v).slice(0, n) : null);
+const CONTACT_TOPICS = ["Question", "Something isn't working", "Feedback or idea", "Report a member", "Partnership or press"];
+export async function submitContact(data) {
+  const name = t(data?.name, 80)?.trim();
+  const email = t(data?.email, 120)?.trim().toLowerCase();
+  const topic = CONTACT_TOPICS.includes(data?.topic) ? data.topic : "Question";
+  const message = t(data?.message, 2000)?.trim();
+  if (data?._gotcha) return { ok: true };
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "") || !message || message.length < 10) {
+    return { ok: false, error: "Add your name, a valid email address, and a message of at least 10 characters." };
+  }
+  const ok = await sendMail("kavechats@gmail.com", "Kave contact: " + topic,
+    "New message from the Kave contact form.\n\nName: " + name + "\nEmail: " + email + "\nTopic: " + topic + "\n\n" + message, { replyTo: email });
+  return ok ? { ok: true } : { ok: false, error: "We couldn't send the message right now. Please email kavechats@gmail.com directly." };
+}
+
 export async function saveProfile(d) {
   const s = await auth(); if (!s) throw new Error("Sign in first");
   if (!d.ageOk) throw new Error("Confirm you are 18 or older");
@@ -31,7 +47,7 @@ export async function saveProfile(d) {
   await track(s.user.id, "profile_saved");
   const v = { about: t(d.about, 600) || null, lookingFor: t(d.lookingFor, 160), workingOn: t(d.workingOn, 200), showOnHome: !!d.showOnHome, canHelp: t(d.canHelp, 160), weekly: d.weekly !== false, availability: (d.availability || []).filter((x) => AV_KEYS.includes(x)), city: CITIES.includes(d.city) ? d.city : null, headline: t(d.headline), company: t(d.company), industry: t(d.industry), neighborhood: CITIES.includes(d.city) ? d.city : null,
     linkedinUrl: li(d.linkedinUrl), skills: (d.skills || []).slice(0, 50), experience: (d.experience || []).slice(0, 30),
-    education: (d.education || []).slice(0, 10), updatedAt: new Date() };
+    education: (d.education || []).slice(0, 10), workCity: CITIES.includes(d.workCity) ? d.workCity : null, travelAreas: [...new Set((d.travelAreasText || "").split(",").map((x) => x.trim()).filter((x) => CITIES.includes(x)))].slice(0, 8), updatedAt: new Date() };
   const [prev] = await db.select().from(profiles).where(eq(profiles.userId, s.user.id));
   const ck = await cookies(), circle = ck.get("circle")?.value;
   const lookupById = async (referrerId) => {
@@ -130,13 +146,27 @@ export async function swipe(to, yes) {
   revalidatePath("/discover");
 }
 export async function schedule(fd) {
-  const s = await auth(); if (!s) throw new Error("Sign in first"); const id = fd.get("id");
+  const s = await auth(); if (!s?.user?.id) throw new Error("Sign in first");
+  const id = String(fd.get("id") || "");
+  const proposal = validateCoffeeProposal({ when: fd.get("when"), place: fd.get("place"), meetingCity: fd.get("meetingCity") });
+  if (!proposal.ok) throw new Error(proposal.error);
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
   if (!m || (m.a !== s.user.id && m.b !== s.user.id)) throw new Error("Not your match");
-  await track(s.user.id, "coffee_proposed");
-  await db.update(matches).set({ when: t(fd.get("when"), 80), place: t(fd.get("place"), 80), status: "proposed", proposedBy: s.user.id, reminded: false }).where(eq(matches.id, id));
+  const changed = await db.update(matches).set({
+    when: proposal.when, place: proposal.place, status: "proposed",
+    proposedBy: s.user.id, proposedAt: new Date(),
+    proposalReminded: false, reminded: false,
+  }).where(and(eq(matches.id, id), isNull(matches.status))).returning({ id: matches.id });
+  if (!changed.length) throw new Error("This coffee already has a proposal or is confirmed. Refresh to see the latest plan.");
+  try { await track(s.user.id, "coffee_proposed"); }
+  catch (e) { console.error("[coffee] proposal tracking failed", e?.message); }
   const [ou] = await db.select().from(users).where(eq(users.id, m.a === s.user.id ? m.b : m.a));
-  await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(fd.get("when")), place: fd.get("place"), base: base() }); await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
+  try {
+    await sendTemplate(ou?.email, "coffeeProposed", { from: short(s.user.name, s.user.email), when: fmt(proposal.when), place: proposal.place, base: base() });
+  } catch (e) { console.error("[coffee] proposal email failed", e?.message); }
+  try {
+    await notify(ou?.id, short(s.user.name, s.user.email) + " suggested a coffee", "Accept or change the plan.", "/matches");
+  } catch (e) { console.error("[coffee] proposal notification failed", e?.message); }
   revalidatePath("/matches");
 }
 export async function loadDemo() {
@@ -257,7 +287,7 @@ export async function respond(fd) {
       console.error("[coffee] confirmation tracking failed", e?.message);
     }
   } else {
-    const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, reminded: false })
+    const changed = await db.update(matches).set({ status: null, when: null, place: null, proposedBy: null, proposedAt: null, proposalReminded: false, reminded: false })
       .where(and(eq(matches.id, id), eq(matches.status, "proposed"), eq(matches.proposedBy, m.proposedBy)))
       .returning({ id: matches.id });
     if (!changed.length) return { ok: false, error: "This proposal has already changed. Refresh to see the latest plan." };

@@ -46,6 +46,7 @@ export default async function Growth() {
     <main>
       <AdminNav />
       <h1>Growth</h1>
+      <p><a className="btn" href="/api/admin/export?report=growth">Download Excel workbook ↓</a></p>
       {err && <p className="why">{err}</p>}
       {m && <>
         <div className="card"><h2>Profiles</h2>
