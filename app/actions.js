@@ -199,12 +199,26 @@ export async function blockUser(to, reason) {
   revalidatePath("/discover"); revalidatePath("/matches");
 }
 export async function checkIn(fd) {
-  const s = await auth(); if (!s) return; const id = fd.get("id");
+  const s = await auth();
+  if (!s?.user?.id) return { ok: false, error: "Sign in again." };
+  const id = String(fd.get("id") || "");
+  const value = String(fd.get("met") || "");
+  if (!id || !["yes", "no"].includes(value)) return { ok: false, error: "That check-in isn't valid." };
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
-  if (fd.get("met") === "yes") { await track(s.user.id, "met"); await track(s.user.id, "coffee_completed"); }
-  await db.update(matches).set({ met: fd.get("met") === "yes" }).where(eq(matches.id, id));
+  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false, error: "This isn't your coffee." };
+  if (!m.when || m.status === "proposed") return { ok: false, error: "Confirm the booking before checking in." };
+  if (m.met != null) return { ok: false, error: "You've already checked in for this coffee." };
+  const changed = await db.update(matches).set({ met: value === "yes" })
+    .where(and(eq(matches.id, id), isNull(matches.met)))
+    .returning({ id: matches.id });
+  if (!changed.length) return { ok: false, error: "This coffee was already checked in. Refresh to see the latest status." };
+  if (value === "yes") {
+    try { await track(s.user.id, "met"); await track(s.user.id, "coffee_completed"); }
+    catch (e) { console.error("[coffee] completion tracking failed", e?.message); }
+  }
   revalidatePath("/matches");
+  revalidatePath("/profile");
+  return { ok: true };
 }
 
 export async function savePhoto(dataUrl) {
