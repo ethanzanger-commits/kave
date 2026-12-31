@@ -37,6 +37,9 @@ export default function WhatsNew({ userId }) {
         try { window.localStorage.setItem(RELEASE_KEY + ":" + userId, "read"); } catch {}
       }
       setOpen(false);
+    } catch {
+      try { window.localStorage.setItem(RELEASE_KEY + ":" + userId, "read"); } catch {}
+      setOpen(false);
     } finally {
       setSaving(false);
     }
