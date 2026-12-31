@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { client } from "@/db";
 import NavLinks from "./NavLinks";
+import WhatsNew from "./WhatsNew";
 // Primary navigation is for the actions members use most. Unready Circles are hidden.
 async function counts(me) {
   try {
@@ -24,6 +25,7 @@ export default async function Nav({ minimal = false }) {
       <a className="brand" href="/discover">kave</a>
       <NavLinks pending={c.pending > 0 ? c.pending : 0} upcoming={c.upcoming} unread={c.unread} />
       <details className="more"><summary>More</summary><div><a href="/updates">Community updates{c.updates > 0 ? " (" + c.updates + ")" : ""}</a><a href="/saved">Saved members</a><a href="/leaderboard">Leaders</a><a href="/how-to">How it works</a><a href="/contact">Contact</a></div></details>
+      <WhatsNew userId={s?.user?.id || null} />
     </nav>
   );
 }

@@ -16,6 +16,8 @@ import { fmt, gcal } from "@/lib/fmt";
 import ShareMoment from "../ShareMoment";
 import Icon from "../Icon";
 import { submitStory, withdrawStory } from "../actions";
+import CheckInForm from "../CheckInForm";
+import { parseIsraelDateTime } from "@/lib/israel-time";
 export const metadata = { title: "My Coffees · Kave" };
 const Sec = ({ id, title, icon, n, note, empty, children }) => (
   <section aria-label={title} id={id}>
@@ -52,7 +54,7 @@ export default async function Matches() {
   const host = (await headers()).get("host");
   const now = new Date();
   const booked = (m) => m.when && m.status !== "proposed";
-  const future = (m) => new Date(m.when) > now;
+  const future = (m) => { const d = parseIsraelDateTime(m.when); return d ? d > now : false; };
   // Bucket every match by who needs to act next.
   const upcoming = ms.filter((m) => booked(m) && future(m));
   const needsCheckin = ms.filter((m) => booked(m) && !future(m) && m.met == null);
@@ -91,8 +93,7 @@ export default async function Matches() {
           </div>
           {share && mine?.refCode && <ShareMoment code={mine.refCode} moment="booked" />}
           {m.place && future(m) && <details open={state === "upcoming"}><summary>Map</summary><iframe title={"Map of " + m.place} src={"https://www.google.com/maps?q=" + dest + "&output=embed"} width="100%" height="180" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></details>}
-          {m.met == null && !future(m) && <form action={checkIn}><input type="hidden" name="id" value={m.id} />
-            <div className="actions"><button name="met" value="yes" className="primary">Yes, we met</button><button name="met" value="no">It didn't happen</button></div></form>}
+          {m.met == null && !future(m) && <CheckInForm id={m.id} checkIn={checkIn} />}
           {m.met === true && <>
             {th.filter((x) => x.fromId !== me).map((x) => <div key={x.fromId}><p className="why">{x.text}</p>{x.isPublic && !x.hidden && <form action={hideThanks}><input type="hidden" name="id" value={m.id} /><button className="sm">Hide from my profile</button></form>}</div>)}
             {(() => { const st = stories.find((x) => x.matchId === m.id); return st

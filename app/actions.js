@@ -15,6 +15,7 @@ import { notify } from "@/lib/push";
 import { toggleSaved, joinCircle, savePushSub } from "@/lib/social";
 import { validatePhotoDataUrl } from "@/lib/photo";
 import { validateCoffeeProposal } from "@/lib/booking";
+import { parseIsraelDateTime } from "@/lib/israel-time";
 import { gate } from "@/lib/gate";
 import { captureReferralAttribution, completeProfileOnce, insertWithUniqueReferralCode, preserveReferralCode, reconcileReferralAttribution } from "@/lib/referral";
 import { and, eq, or, inArray, ne, isNull } from "drizzle-orm";
@@ -22,6 +23,33 @@ import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
 const t = (v, n = 200) => (v ? String(v).slice(0, n) : null);
 const CONTACT_TOPICS = ["Question", "Something isn't working", "Feedback or idea", "Report a member", "Partnership or press"];
+const WHATS_NEW_EVENT = "kave_whats_new_3_0_dec_31";
+export async function hasAcknowledgedWhatsNew() {
+  const s = await auth();
+  if (!s?.user?.id) return true;
+  try {
+    const [row] = await db.select({ name: events.name }).from(events)
+      .where(and(eq(events.userId, s.user.id), eq(events.name, WHATS_NEW_EVENT))).limit(1);
+    return Boolean(row);
+  } catch (e) {
+    console.error("[whats-new] acknowledgement lookup failed", e?.message);
+    return false;
+  }
+}
+export async function acknowledgeWhatsNew() {
+  const s = await auth();
+  if (!s?.user?.id) return { ok: false };
+  try {
+    const [row] = await db.select({ name: events.name }).from(events)
+      .where(and(eq(events.userId, s.user.id), eq(events.name, WHATS_NEW_EVENT))).limit(1);
+    if (!row) await db.insert(events).values({ userId: s.user.id, name: WHATS_NEW_EVENT });
+    return { ok: true };
+  } catch (e) {
+    console.error("[whats-new] acknowledgement save failed", e?.message);
+    return { ok: false };
+  }
+}
+
 export async function submitContact(data) {
   const name = t(data?.name, 80)?.trim();
   const email = t(data?.email, 120)?.trim().toLowerCase();
@@ -199,12 +227,28 @@ export async function blockUser(to, reason) {
   revalidatePath("/discover"); revalidatePath("/matches");
 }
 export async function checkIn(fd) {
-  const s = await auth(); if (!s) return; const id = fd.get("id");
+  const s = await auth();
+  if (!s?.user?.id) return { ok: false, error: "Sign in again." };
+  const id = String(fd.get("id") || "");
+  const value = String(fd.get("met") || "");
+  if (!id || !["yes", "no"].includes(value)) return { ok: false, error: "That check-in isn't valid." };
   const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return;
-  if (fd.get("met") === "yes") { await track(s.user.id, "met"); await track(s.user.id, "coffee_completed"); }
-  await db.update(matches).set({ met: fd.get("met") === "yes" }).where(eq(matches.id, id));
+  if (!m || (m.a !== s.user.id && m.b !== s.user.id)) return { ok: false, error: "This isn't your coffee." };
+  if (!m.when || m.status === "proposed") return { ok: false, error: "Confirm the booking before checking in." };
+  const meetingAt = parseIsraelDateTime(m.when);
+  if (!meetingAt || meetingAt > new Date()) return { ok: false, error: "You can check in after the scheduled coffee time." };
+  if (m.met != null) return { ok: false, error: "You've already checked in for this coffee." };
+  const changed = await db.update(matches).set({ met: value === "yes" })
+    .where(and(eq(matches.id, id), isNull(matches.met)))
+    .returning({ id: matches.id });
+  if (!changed.length) return { ok: false, error: "This coffee was already checked in. Refresh to see the latest status." };
+  if (value === "yes") {
+    try { await track(s.user.id, "met"); await track(s.user.id, "coffee_completed"); }
+    catch (e) { console.error("[coffee] completion tracking failed", e?.message); }
+  }
   revalidatePath("/matches");
+  revalidatePath("/profile");
+  return { ok: true };
 }
 
 export async function savePhoto(dataUrl) {
