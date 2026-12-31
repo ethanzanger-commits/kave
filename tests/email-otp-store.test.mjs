@@ -30,8 +30,8 @@ test("concurrent issuance sends only one code and the request window expires wit
       generateCode: () => "654321", send: async () => { sends++; return true; },
     }),
   ]);
-  assert.equal(first.accepted, true);
-  assert.equal(second.accepted, true);
+  assert.equal([first, second].filter((result) => result.accepted).length, EMAIL_OTP_REQUEST_LIMIT);
+  assert.equal([first, second].filter((result) => result.sent).length, EMAIL_OTP_REQUEST_LIMIT);
   assert.equal(sends, EMAIL_OTP_REQUEST_LIMIT);
 
   await pg.query(`update "emailOtp" set "windowStartedAt" = now() - interval '16 minutes' where email = $1`, ["issue@example.org"]);
