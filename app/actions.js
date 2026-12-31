@@ -23,6 +23,33 @@ import { revalidatePath } from "next/cache";
 const li = (v) => (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(v || "") ? v : null);
 const t = (v, n = 200) => (v ? String(v).slice(0, n) : null);
 const CONTACT_TOPICS = ["Question", "Something isn't working", "Feedback or idea", "Report a member", "Partnership or press"];
+const WHATS_NEW_EVENT = "kave_whats_new_3_0_dec_31";
+export async function hasAcknowledgedWhatsNew() {
+  const s = await auth();
+  if (!s?.user?.id) return true;
+  try {
+    const [row] = await db.select({ name: events.name }).from(events)
+      .where(and(eq(events.userId, s.user.id), eq(events.name, WHATS_NEW_EVENT))).limit(1);
+    return Boolean(row);
+  } catch (e) {
+    console.error("[whats-new] acknowledgement lookup failed", e?.message);
+    return false;
+  }
+}
+export async function acknowledgeWhatsNew() {
+  const s = await auth();
+  if (!s?.user?.id) return { ok: false };
+  try {
+    const [row] = await db.select({ name: events.name }).from(events)
+      .where(and(eq(events.userId, s.user.id), eq(events.name, WHATS_NEW_EVENT))).limit(1);
+    if (!row) await db.insert(events).values({ userId: s.user.id, name: WHATS_NEW_EVENT });
+    return { ok: true };
+  } catch (e) {
+    console.error("[whats-new] acknowledgement save failed", e?.message);
+    return { ok: false };
+  }
+}
+
 export async function submitContact(data) {
   const name = t(data?.name, 80)?.trim();
   const email = t(data?.email, 120)?.trim().toLowerCase();
