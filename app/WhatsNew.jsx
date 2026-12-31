@@ -1,24 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { acknowledgeWhatsNew, hasAcknowledgedWhatsNew } from "./actions";
 
 const RELEASE_KEY = "kave-whats-new-3.0-dec-31";
 
 export default function WhatsNew({ userId }) {
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
-    try {
-      if (window.localStorage.getItem(RELEASE_KEY + ":" + userId) !== "read") setOpen(true);
-    } catch {
-      setOpen(true);
+    let active = true;
+    async function check() {
+      try {
+        const seen = await hasAcknowledgedWhatsNew();
+        if (active) setOpen(!seen);
+      } catch {
+        try {
+          if (active) setOpen(window.localStorage.getItem(RELEASE_KEY + ":" + userId) !== "read");
+        } catch {
+          if (active) setOpen(true);
+        }
+      }
     }
+    check();
+    return () => { active = false; };
   }, [userId]);
 
-  function confirmRead() {
-    try { window.localStorage.setItem(RELEASE_KEY + ":" + userId, "read"); } catch {}
-    setOpen(false);
+  async function confirmRead() {
+    if (!userId || saving) return;
+    setSaving(true);
+    try {
+      const result = await acknowledgeWhatsNew();
+      if (!result?.ok) {
+        try { window.localStorage.setItem(RELEASE_KEY + ":" + userId, "read"); } catch {}
+      }
+      setOpen(false);
+    } finally {
+      setSaving(false);
+    }
   }
 
   if (!open) return null;
@@ -49,8 +70,8 @@ export default function WhatsNew({ userId }) {
           </ul>
         </div>
 
-        <button type="button" onClick={confirmRead} style={{ width: "100%", marginTop: "26px", border: 0, borderRadius: "999px", padding: "15px 20px", background: "#263b4a", color: "#fff", font: "600 15px Instrument Sans, Arial, sans-serif", cursor: "pointer" }}>I’ve read this — let’s go</button>
-        <p style={{ margin: "12px 0 0", textAlign: "center", color: "#81786d", fontSize: "12px" }}>You’ll only see this introduction once for this update on this device.</p>
+        <button type="button" onClick={confirmRead} disabled={saving} style={{ width: "100%", marginTop: "26px", border: 0, borderRadius: "999px", padding: "15px 20px", background: "#263b4a", color: "#fff", font: "600 15px Instrument Sans, Arial, sans-serif", cursor: saving ? "wait" : "pointer", opacity: saving ? .7 : 1 }}>{saving ? "Saving…" : "I’ve read this — let’s go"}</button>
+        <p style={{ margin: "12px 0 0", textAlign: "center", color: "#81786d", fontSize: "12px" }}>Your confirmation is saved to your Kave account.</p>
       </section>
     </div>
   );
