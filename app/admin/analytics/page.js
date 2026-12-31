@@ -38,6 +38,7 @@ export default async function Analytics() {
     <main>
       <AdminNav />
       <h1>Analytics</h1>
+      <p><a className="btn" href="/api/admin/export?report=analytics">Download Excel workbook ↓</a></p>
       {err && <p className="why">{err}</p>}
       {f && <>
         <div className="card"><h2>Funnel (real users)</h2>

@@ -20,7 +20,7 @@ export async function GET(req) {
     const done = new Set((await client`select step from reminder where "userId" = ${u.id}`).map((r) => r.step));
     const step = [1, 2, 3].find((n) => !done.has(n) && Number(u.age) >= hrs[n]);
     if (!step) continue;
-    const claim = await client`insert into reminder ("userId", step, status) values (${u.id}, ${step}, 'queued') on conflict ("userId", step) do nothing returning id`;
+    const claim = await client`insert into reminder ("userId", step, status) values (${u.id}, ${step}, 'queued') on conflict ("userId", step) do update set status = 'queued', error = null where reminder.status = 'failed' returning id`;
     if (!claim[0]) continue;
     const rid = claim[0].id;
     if (await isDone(u.id, u.image)) { await client`update reminder set status = 'skipped' where id = ${rid}`; skipped++; continue; }

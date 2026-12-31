@@ -17,7 +17,7 @@ async function sendCode(fd) {
   (await cookies()).set("kave_e", email, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 3600, path: "/" });
   await trackAnon("signup_started", { method: "email" });
   try {
-    await requestEmailCode({
+    const result = await requestEmailCode({
       email,
       secret: process.env.AUTH_SECRET,
       store: createEmailOtpStore(client),
@@ -26,8 +26,12 @@ async function sendCode(fd) {
         return sendMail(email, subject, text);
       },
     });
+    if (!result.accepted) redirect("/login?error=wait");
+    if (!result.sent) redirect("/login?error=mail");
   } catch (error) {
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) throw error;
     console.error("[auth] email code request failed", error?.name || "Error");
+    redirect("/login?error=mail");
   }
   redirect("/login/verify");
 }

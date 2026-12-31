@@ -16,24 +16,25 @@ export const metadata = { title: "People · Kave" };
 export default async function Around({ searchParams }) {
   const s = await auth(); if (!s?.user?.id) redirect("/"); const me = s.user.id;
   const q = (await searchParams) || {};
-  const city = q.city || "", industry = q.industry || "", skill = String(q.skill || "").trim().toLowerCase(), helpq = String(q.help || "").trim().toLowerCase();
+  const city = q.city || "", industry = q.industry || "", skill = String(q.skill || "").trim().toLowerCase(), helpq = String(q.help || "").trim().toLowerCase(), nameq = String(q.name || "").trim().toLowerCase();
   const freeOnly = q.free === "1";
-  const filtered = Boolean(city || industry || skill || helpq || freeOnly);
+  const filtered = Boolean(city || industry || skill || helpq || nameq || freeOnly);
   const [mine = {}] = await db.select().from(profiles).where(eq(profiles.userId, me));
   const [meU] = await db.select().from(users).where(eq(users.id, me));
   if (missing(mine, meU?.image).length) redirect("/profile");
   const seen = new Set((await db.select({ t: swipes.to }).from(swipes).where(eq(swipes.from, me))).map((x) => x.t));
-  (await db.select().from(blocks).where(or(eq(blocks.from, me), eq(blocks.to, me)))).forEach((b) => seen.add(b.from === me ? b.to : b.from));
+  const blocked = new Set();
+  (await db.select().from(blocks).where(or(eq(blocks.from, me), eq(blocks.to, me)))).forEach((b) => { const id = b.from === me ? b.to : b.from; blocked.add(id); seen.add(id); });
   const ok = await memberIds(client);
   const rows = (await db.select({ p: profiles, u: { id: users.id, name: users.name, email: users.email } }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(ne(profiles.userId, me)).limit(2000)).filter((r) => ok.has(r.p.userId));
   const win = await winnerMap(client);
-  const cities = {}; rows.forEach((r) => { const c = cityOf(r.p) || "Elsewhere"; cities[c] = (cities[c] || 0) + 1; });
+  const cities = {}; rows.forEach((r) => { const values = new Set([cityOf(r.p), r.p.workCity, ...(r.p.travelAreas || [])].filter(Boolean)); values.forEach((cityName) => { cities[cityName] = (cities[cityName] || 0) + 1; }); });
   const industries = [...new Set(rows.map((r) => r.p.industry).filter(Boolean))].sort();
-  const match = (r) => (!city || cityOf(r.p) === city) && (!industry || r.p.industry === industry)
+  const match = (r) => (!city || cityOf(r.p) === city || r.p.workCity === city || (r.p.travelAreas || []).includes(city)) && (!industry || r.p.industry === industry) && (!nameq || String(r.u.name || "").toLowerCase().includes(nameq))
     && (!skill || (r.p.skills || []).some((x) => String(x).toLowerCase().includes(skill)))
     && (!helpq || String(r.p.canHelp || "").toLowerCase().includes(helpq))
     && (!freeOnly || (r.p.freeUntil && r.p.freeUntil > new Date()));
-  const pool = rows.filter((r) => !seen.has(r.p.userId) && match(r));
+  const pool = rows.filter((r) => (nameq ? !blocked.has(r.p.userId) : !seen.has(r.p.userId)) && match(r));
   const rank = (r) => score(mine, r.p) + (overlap(mine, r.p).length ? 2 : 0) + ((win[r.p.userId] || []).length ? 3 : 0) + (r.p.freeUntil && r.p.freeUntil > new Date() ? 1 : 0);
   const worth = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, 3);
   const used = new Set(worth.map((r) => r.p.userId)), fresh = (l) => l.filter((r) => !used.has(r.p.userId));
@@ -42,8 +43,8 @@ export default async function Around({ searchParams }) {
   const diff = fresh(pool.filter((r) => r.p.industry && r.p.industry !== mine.industry)).sort((a, b) => score(mine, b.p) - score(mine, a.p)).slice(0, 4);
   const reasonFor = (r) => reasons(mine, r.p)[0]?.t || (r.p.canHelp ? `Can help with: ${r.p.canHelp}` : "");
   const Section = ({ title, note, list, big }) => list.length === 0 ? null : <section><div className="section-h"><h2>{title}</h2>{note && <small>{note}</small>}</div><ul className={"pgrid" + (big ? " featured" : " wide4")}>{list.map((r) => <MemberCard key={r.p.userId} r={r} win={win} reason={reasonFor(r)} />)}</ul></section>;
-  const without = (k) => { const e = { city, industry, skill: q.skill || "", help: q.help || "", free: freeOnly ? "1" : "" }; delete e[k]; const qs = new URLSearchParams(Object.entries(e).filter(([, v]) => v)).toString(); return "/around" + (qs ? "?" + qs : ""); };
-  const active = [[city, "city"], [industry, "industry"], [q.skill, "skill"], [q.help, "help"], [freeOnly && "Free this week", "free"]].filter(([v]) => v);
+  const without = (k) => { const e = { city, industry, skill: q.skill || "", help: q.help || "", name: q.name || "", free: freeOnly ? "1" : "" }; delete e[k]; const qs = new URLSearchParams(Object.entries(e).filter(([, v]) => v)).toString(); return "/around" + (qs ? "?" + qs : ""); };
+  const active = [[city, "city"], [industry, "industry"], [q.skill, "skill"], [q.help, "help"], [q.name && `Name: ${q.name}`, "name"], [freeOnly && "Free this week", "free"]].filter(([v]) => v);
   return (
     <main className="wide">
       <Nav />
@@ -52,6 +53,7 @@ export default async function Around({ searchParams }) {
       <form className="filterbar" method="get" action="/around">
         <label>City<select name="city" defaultValue={city}><option value="">All cities</option>{Object.entries(cities).map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}</select></label>
         <label>Industry<select name="industry" defaultValue={industry}><option value="">Any industry</option>{industries.map((i) => <option key={i} value={i}>{i}</option>)}</select></label>
+        <label>Search by name<input name="name" type="search" defaultValue={q.name || ""} placeholder="Enter a member's name" autoComplete="off" /></label>
         <div className="go"><button className="primary">Show people</button></div>
         <details open={Boolean(skill || helpq || freeOnly)}><summary>More filters</summary>
           <div className="more-fields">

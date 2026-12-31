@@ -12,11 +12,12 @@ import RespondForm from "../RespondForm";
 import MsgForm from "../MsgForm";
 import { IL } from "../Icons";
 import { starters } from "@/lib/match";
-import { cafePins } from "@/lib/cafes";
 import { fmt, gcal } from "@/lib/fmt";
 import ShareMoment from "../ShareMoment";
 import Icon from "../Icon";
 import { submitStory, withdrawStory } from "../actions";
+import CheckInForm from "../CheckInForm";
+import { parseIsraelDateTime } from "@/lib/israel-time";
 export const metadata = { title: "My Coffees · Kave" };
 const Sec = ({ id, title, icon, n, note, empty, children }) => (
   <section aria-label={title} id={id}>
@@ -24,8 +25,8 @@ const Sec = ({ id, title, icon, n, note, empty, children }) => (
     {n === 0 ? <div className="empty">{empty}</div> : children}
   </section>
 );
-// Where a coffee is, always with the next action. Stage 1 = asked, 2 = accepted, 3 = time suggested, 4 = booked, 5 = had.
-const STAGES = ["Asked", "Accepted", "Time suggested", "Booked", "Had"];
+// Coffee progress: request, mutual match, confirmed booking, completed coffee.
+const STAGES = ["Asked", "Accepted", "Booked", "Had"];
 const Steps = ({ at }) => <ol className="stages" aria-label={"Coffee progress: " + STAGES[at - 1]}>{STAGES.map((l, i) => <li key={l} className={i + 1 < at ? "done" : i + 1 === at ? "now" : ""}>{l}</li>)}</ol>;
 export default async function Matches() {
   const s = await auth(); if (!s?.user?.id) redirect("/"); const me = s.user.id;
@@ -49,13 +50,11 @@ export default async function Matches() {
   const names = Object.fromEntries(people.map((r) => [r.u.id, short(r.u.name, r.u.email)]));
   const heads = Object.fromEntries(people.map((r) => [r.u.id, r.p?.headline || ""]));
   let stories = []; try { stories = await client`select id, "matchId", status, spotlight from story where "userId" = ${me}`; } catch {}
-  const pins = await cafePins(mine?.city || mine?.neighborhood);
-  const near = pins.pins.map((x) => x.name).slice(0, 6);
   const invited = (await db.select({ id: profiles.userId }).from(profiles).where(eq(profiles.invitedBy, me))).length;
   const host = (await headers()).get("host");
   const now = new Date();
   const booked = (m) => m.when && m.status !== "proposed";
-  const future = (m) => new Date(m.when) > now;
+  const future = (m) => { const d = parseIsraelDateTime(m.when); return d ? d > now : false; };
   // Bucket every match by who needs to act next.
   const upcoming = ms.filter((m) => booked(m) && future(m));
   const needsCheckin = ms.filter((m) => booked(m) && !future(m) && m.met == null);
@@ -79,7 +78,7 @@ export default async function Matches() {
           <div><h2 style={{ margin: 0 }}><a href={"/member/" + o.p.userId} style={{ textDecoration: "none" }}>{oname}</a></h2><p className="role" style={{ margin: 0 }}>{o.p.headline}</p></div>
           <span className="ibs"><IL href={"/member/" + o.p.userId} n="user" label="View profile" />{o.p.linkedinUrl && <IL href={o.p.linkedinUrl} n="linkedin" label="LinkedIn" target="_blank" rel="noopener noreferrer" />}</span>
         </div>
-        <Steps at={m.met === true ? 5 : m.status === "proposed" ? 3 : booked(m) ? 4 : 2} />
+        <Steps at={m.met === true ? 4 : booked(m) ? 3 : 2} />
         {next && <p className={"next" + (state === "action" ? " act" : "")}>{next}</p>}
         {m.status === "proposed" && <div className="meeting"><p className="when">{fmt(m.when)}</p><p className="where">{m.place} · {m.proposedBy === me ? "You suggested this" : "They suggested this"}</p>
           <RespondForm id={m.id} canAccept={m.proposedBy !== me} proposedByMe={m.proposedBy === me} /></div>}
@@ -94,8 +93,7 @@ export default async function Matches() {
           </div>
           {share && mine?.refCode && <ShareMoment code={mine.refCode} moment="booked" />}
           {m.place && future(m) && <details open={state === "upcoming"}><summary>Map</summary><iframe title={"Map of " + m.place} src={"https://www.google.com/maps?q=" + dest + "&output=embed"} width="100%" height="180" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></details>}
-          {m.met == null && !future(m) && <form action={checkIn}><input type="hidden" name="id" value={m.id} />
-            <div className="actions"><button name="met" value="yes" className="primary">Yes, we met</button><button name="met" value="no">It didn't happen</button></div></form>}
+          {m.met == null && !future(m) && <CheckInForm id={m.id} checkIn={checkIn} />}
           {m.met === true && <>
             {th.filter((x) => x.fromId !== me).map((x) => <div key={x.fromId}><p className="why">{x.text}</p>{x.isPublic && !x.hidden && <form action={hideThanks}><input type="hidden" name="id" value={m.id} /><button className="sm">Hide from my profile</button></form>}</div>)}
             {(() => { const st = stories.find((x) => x.matchId === m.id); return st
@@ -111,7 +109,7 @@ export default async function Matches() {
           </>}
           {m.met === false && <p className="meta">Thanks for checking in.</p>}
         </>}
-        {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} cafes={near} schedule={schedule} hood={place} center={pins.center} pins={pins.pins} />}
+        {!booked(m) && m.status !== "proposed" && <BookForm id={m.id} schedule={schedule} hood={place} />}
         {m.met == null && <>
           <details open={lastTheirs}><summary>Messages{thread.length > 0 ? ` (${thread.length})` : ""}</summary>
             <div className="thread">{thread.map((x) => <p key={x.id} className={x.fromId === me ? "" : "theirs"}><b>{x.fromId === me ? "You" : oname}:</b> {x.text}</p>)}</div>
@@ -137,8 +135,7 @@ export default async function Matches() {
         <a href="#waiting" aria-label={`${waitingCount} waiting for reply`}><Icon n="hourglass" /> <b>{waitingCount}</b></a>
         <a href="#past" aria-label={`${pastDone.length} past coffees`}><Icon n="history" /> <b>{pastDone.length}</b></a>
       </div>
-      <p className="meta"><Icon n="coffee" /> {ms.filter((x) => x.met === true).length} · <a href="/invite"><Icon n="users" /> {invited}</a></p>
-      <datalist id="cafes">{near.map((c) => <option key={c} value={c} />)}</datalist>
+      <div className="coffee-summary-meta"><span><Icon n="coffee" /> {ms.filter((x) => x.met === true).length}</span><a href="/invite"><Icon n="users" /> {invited}</a></div>
 
       <Sec id="action" icon="bell" title="Needs Attention" n={pendingCount} empty={<>Nothing needs you. <a href="/discover">Find someone</a></>}>
         {incoming.map((x) => <Req key={x.from} x={x.from} who={x.from}><p className="next act"><Icon n="coffee" /> {names[x.from] || "Someone"} asked for a coffee. Say yes, then pick a time.</p>

@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import { logShare, confirmPosted } from "./actions";
 import Icon from "./Icon";
 import { linkedinShareUrl, referralLink, replaceReferralLink, SHARE_LINK_TOKEN, shareDraft, whatsappShareUrl } from "@/lib/shareLinks";
-// One sharing component for every moment: after profile, after booking, after a coffee, at milestones and on the invite page.
-// Sharing is always optional. LinkedIn can't tell us a post went live, so we record "started" on tap and "published" only when the member says so.
 const HEAD = { profile: "Share you're on Kave", booked: "Share your coffee", coffee: "Share this coffee", milestone: "Share the milestone", invite: "Invite someone" };
 export default function ShareMoment({ code, moment = "invite", n = 0, open = false, title }) {
   const [origin, setOrigin] = useState("");
@@ -49,10 +47,10 @@ export default function ShareMoment({ code, moment = "invite", n = 0, open = fal
     void logShare("native", moment).catch(() => {});
     if (sharing) void sharing.catch((err) => { if (err?.name !== "AbortError") say("Couldn't open the share sheet."); });
   }
-  const card = `/api/share-card?code=${code}&m=${moment}${n ? "&n=" + n : ""}`;
+  const card = "/Analysis%20output%202.png";
   const body = (
     <div className="sharebox">
-      {moment !== "invite" && <img className="sharecard" src={card} alt="Your Kave share card" width="1200" height="630" loading="lazy" />}
+      <img className="sharecard" src={card} alt="I’m on Kave — meeting interesting people across Israel, over coffee." width="1734" height="907" loading="lazy" />
       <label>Your post<textarea rows={5} maxLength={900} value={displayedPost} placeholder={origin ? "" : "Preparing your referral link…"} disabled={!origin} onChange={(e) => setPost(e.target.value.split(link("linkedin")).join(SHARE_LINK_TOKEN))} /></label>
       <div className="actions iconrow">
         <button type="button" className="primary" onClick={linkedin}><Icon n="linkedin" /> Post</button>

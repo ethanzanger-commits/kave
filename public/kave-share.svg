@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f7f1e6"/>
+<circle cx="1030" cy="105" r="190" fill="#f1dfcf"/>
+<path d="M0 485h1200v145H0z" fill="#efe5d6"/>
+<g fill="#30251f" opacity=".9">
+<path d="M690 410V292h44v118zm52 0V250h52v160zm63 0V315h42v95zm52 0V275h54v135zm65 0V330h38v80z"/>
+<path d="M680 292l32-25 32 25m-2-42 26-20 26 20m-4 85 21-18 21 18m-6-55 26-23 26 23" fill="none" stroke="#30251f" stroke-width="7"/>
+<path d="M0 410h1200" stroke="#c65b3d" stroke-width="5"/>
+</g>
+<g transform="translate(760 300)">
+<path d="M-80 105c0-42 32-76 74-76s74 34 74 76" fill="none" stroke="#30251f" stroke-width="18" stroke-linecap="round"/>
+<path d="M95 105c0-42 32-76 74-76s74 34 74 76" fill="none" stroke="#30251f" stroke-width="18" stroke-linecap="round"/>
+<rect x="-28" y="54" width="84" height="64" rx="12" fill="#fffaf2" stroke="#30251f" stroke-width="7"/>
+<path d="M56 68h14a17 17 0 0 1 0 34H56" fill="none" stroke="#30251f" stroke-width="7"/>
+<path d="M-7 42c-12-15 12-20 0-36m31 36c-12-15 12-20 0-36" fill="none" stroke="#c65b3d" stroke-width="6" stroke-linecap="round"/>
+</g>
+<text x="76" y="105" fill="#30251f" font-family="Georgia,serif" font-size="46">kave<tspan fill="#c65b3d">.</tspan></text>
+<text x="76" y="238" fill="#30251f" font-family="Georgia,serif" font-size="88">I'm on Kave.</text>
+<text x="80" y="300" fill="#78695d" font-family="Arial,sans-serif" font-size="29">Meeting interesting people across Israel,</text>
+<text x="80" y="340" fill="#78695d" font-family="Arial,sans-serif" font-size="29">over coffee.</text>
+<rect x="76" y="390" width="440" height="6" rx="3" fill="#c65b3d"/>
+</svg>

@@ -71,9 +71,29 @@ test("rejects dimensions above the one-million-pixel limit", async () => {
   await assert.rejects(validatePhotoDataUrl(dataUrl(await jpeg(1001, 1000))), /corrupt or unsupported/i);
 });
 
-test("keeps external provider image URLs compatible with the homepage response", () => {
-  const url = "https://images.example.com/provider-photo.jpg";
-  const response = photoResponse(url);
-  assert.equal(response.status, 302);
-  assert.equal(response.headers.get("location"), url);
+test("rejects external photo URLs outside the approved provider allowlist", async () => {
+  const response = await photoResponse("https://images.example.com/provider-photo.jpg");
+  assert.equal(response.status, 415);
+});
+
+test("proxies approved external provider photos through the safe photo response", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = "";
+  globalThis.fetch = async (url) => {
+    requestedUrl = String(url);
+    return new Response(Buffer.from([0xff, 0xd8, 0xff, 0xd9]), {
+      status: 200,
+      headers: { "content-type": "image/jpeg" },
+    });
+  };
+  try {
+    const url = "https://media.licdn.com/provider-photo.jpg";
+    const response = await photoResponse(url);
+    assert.equal(requestedUrl, url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "image/jpeg");
+    assert.equal((await response.arrayBuffer()).byteLength, 4);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

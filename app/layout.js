@@ -1,7 +1,8 @@
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-export const metadata = { metadataBase: new URL(process.env.APP_URL || "https://kave-seven.vercel.app"), icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" }, title: "Kave: meet someone worth knowing, over coffee", description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.", openGraph: { title: "Kave: meet someone worth knowing, over coffee", description: "Professionals across Israel, one good coffee at a time.", type: "website" } };
-export const viewport = { themeColor: "#f5f0e4", width: "device-width", initialScale: 1, viewportFit: "cover" };
+const siteBase = process.env.VERCEL_ENV === "production" ? (process.env.APP_URL || "https://kavechats.com") : process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : (process.env.APP_URL || "https://kavechats.com");
+export const metadata = { metadataBase: new URL(siteBase), icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" }, title: "Kave: meet someone worth knowing, over coffee", description: "Kave introduces professionals across Israel to people worth meeting, one coffee at a time.", openGraph: { title: "Kave: meet someone worth knowing, over coffee", description: "Professionals across Israel, one good coffee at a time.", type: "website", images: [{ url: "/kave-share.png", width: 1200, height: 630, alt: "I’m on Kave — meeting interesting people across Israel, over coffee." }] }, twitter: { card: "summary_large_image", title: "Kave: meet someone worth knowing, over coffee", description: "Professionals across Israel, one good coffee at a time.", images: ["/kave-share.png"] } };
+export const viewport = { themeColor: "#f7f1e6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 export default function Layout({ children }) {
   return (
     <html lang="en">
