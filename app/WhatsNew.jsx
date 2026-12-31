@@ -15,7 +15,11 @@ export default function WhatsNew({ userId }) {
     async function check() {
       try {
         const seen = await hasAcknowledgedWhatsNew();
-        if (active) setOpen(!seen);
+        let seenOnThisDevice = false;
+        try {
+          seenOnThisDevice = window.localStorage.getItem(RELEASE_KEY + ":" + userId) === "read";
+        } catch {}
+        if (active) setOpen(!seen && !seenOnThisDevice);
       } catch {
         try {
           if (active) setOpen(window.localStorage.getItem(RELEASE_KEY + ":" + userId) !== "read");
@@ -74,7 +78,7 @@ export default function WhatsNew({ userId }) {
         </div>
 
         <button type="button" onClick={confirmRead} disabled={saving} style={{ width: "100%", marginTop: "26px", border: 0, borderRadius: "999px", padding: "15px 20px", background: "#263b4a", color: "#fff", font: "600 15px Instrument Sans, Arial, sans-serif", cursor: saving ? "wait" : "pointer", opacity: saving ? .7 : 1 }}>{saving ? "Saving…" : "I’ve read this — let’s go"}</button>
-        <p style={{ margin: "12px 0 0", textAlign: "center", color: "#81786d", fontSize: "12px" }}>Your confirmation is saved to your Kave account.</p>
+        <p style={{ margin: "12px 0 0", textAlign: "center", color: "#81786d", fontSize: "12px" }}>We’ll save your confirmation to your Kave account. If account sync is unavailable, this browser will remember it on this device.</p>
       </section>
     </div>
   );
