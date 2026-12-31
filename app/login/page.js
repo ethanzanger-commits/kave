@@ -8,6 +8,8 @@ const MSG = {
   CredentialsSignin: "That code is invalid, expired, or has already been used. Request a new code and try again.",
   AccessDenied: "We couldn't sign you in with that account. Try email instead.",
   OAuthAccountNotLinked: "That email is already registered another way. Use the email option below.",
+  mail: "Kave couldn't send the sign-in email. Please try again in a moment, or use Google or LinkedIn if available.",
+  wait: "A code was requested recently. Please wait 10 minutes before requesting another.",
 };
 export default async function Login({ searchParams }) {
   if ((await auth())?.user?.id) redirect("/discover");
