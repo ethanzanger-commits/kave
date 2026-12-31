@@ -48,8 +48,8 @@ export default function WhatsNew({ userId }) {
   if (!open) return null;
 
   return (
-    <div role="presentation" style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(30, 25, 20, .56)", display: "grid", placeItems: "center", padding: "20px" }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="kave-whats-new-title" aria-describedby="kave-whats-new-intro" style={{ width: "min(100%, 560px)", maxHeight: "min(88vh, 760px)", overflowY: "auto", background: "#fbf7ef", color: "#29251f", borderRadius: "22px", padding: "clamp(22px, 5vw, 38px)", boxShadow: "0 24px 80px rgba(0,0,0,.24)" }}>
+    <div role="presentation" style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(30, 25, 20, .56)", display: "grid", placeItems: "center", padding: "16px", boxSizing: "border-box" }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="kave-whats-new-title" aria-describedby="kave-whats-new-intro" style={{ width: "min(100%, 560px)", maxHeight: "calc(100dvh - 32px)", overflowY: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", boxSizing: "border-box", background: "#fbf7ef", color: "#29251f", borderRadius: "22px", padding: "clamp(18px, 4vw, 32px)", boxShadow: "0 24px 80px rgba(0,0,0,.24)" }}>
         <p style={{ margin: "0 0 10px", color: "#9a6249", fontSize: "11px", fontWeight: 700, letterSpacing: ".14em" }}>A NOTE FROM KAVE</p>
         <h2 id="kave-whats-new-title" style={{ margin: "0 0 10px", fontFamily: "Young Serif, Georgia, serif", fontSize: "clamp(27px, 5vw, 36px)", lineHeight: 1.12, fontWeight: 400 }}>A few new things to know.</h2>
         <p id="kave-whats-new-intro" style={{ margin: "0 0 22px", color: "#625b51", lineHeight: 1.6 }}>We’ve refreshed Kave. Before you jump back in, here’s a quick guide to what’s new and what’s worth checking on your profile.</p>
